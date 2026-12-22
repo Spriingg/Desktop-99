@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desktop '99</title>
+<meta name="claude:search" content="Desktop '99 is a playable mystery game set on a haunted Windows 95 style office computer in 1999. The player covers a night shift at a data archive, opens files, email, Minesweeper, Paint, photos, cassette tapes and a DOS prompt, pieces together a four digit code and picks one of three endings. Teal retro desktop, grey bevelled windows, CRT scanlines, psychological horror without jumpscares.">
+<style>
+:root{--desk:#008080;--face:#c0c0c0;--hi:#fff;--lo:#808080;--dk:#404040;--title:#000080;--barh:32px;
+ --sans:"MS Sans Serif","Microsoft Sans Serif",Tahoma,"Liberation Sans",Geneva,Verdana,sans-serif;
+ --mono:Fixedsys,"Lucida Console","Liberation Mono","Courier New",monospace;
+ --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#000;font:12px/1.35 var(--sans);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:default;touch-action:manipulation}
+[hidden]{display:none!important}
+svg{display:block;shape-rendering:crispEdges;flex:none}
+#screen{position:fixed;inset:0;height:100dvh;background:var(--desk);transition:background 6s linear;overflow:hidden;user-select:none;-webkit-user-select:none}
+#desk{position:absolute;inset:var(--st) var(--sr) calc(var(--barh) + var(--sb)) var(--sl);overflow:hidden}
+/* bevels */
+.btn,.win,#bar,.menu{background:var(--face);border:1px solid;border-color:var(--hi) #000 #000 var(--hi);box-shadow:inset 1px 1px #dfdfdf,inset -1px -1px var(--lo)}
+.btn{padding:3px 10px;min-height:23px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.btn:active,.btn.on{border-color:#000 var(--hi) var(--hi) #000;box-shadow:inset 1px 1px var(--lo)}
+.btn.on{background:#d8d8d8}
+.btn:disabled{color:var(--lo);text-shadow:1px 1px #fff}
+.sunk{background:#fff;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px var(--dk),inset -1px -1px #dfdfdf}
+:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.ico:focus-visible{outline:1px dotted #fff;outline-offset:0}
+input.sunk,textarea.sunk,select.sunk{padding:3px 5px;border-radius:0;min-width:0}
+/* icons */
+.ico{position:absolute;width:84px;height:72px;background:none;border:0;padding:4px 2px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;touch-action:none}
+.ico span{padding:1px 3px;line-height:1.2;text-shadow:1px 1px rgba(0,0,0,.55);overflow-wrap:anywhere}
+.ico.sel span{background:var(--title);text-shadow:none;outline:1px dotted #ff8}
+.ico.sel svg{opacity:.7}
+.ico.land{animation:land .5s steps(4)}
+@keyframes land{from{opacity:0}to{opacity:1}}
+/* windows */
+.win{position:absolute;padding:3px;display:flex;flex-direction:column;min-width:220px;max-width:100%;max-height:100%}
+.tb{height:22px;flex:none;background:var(--lo);color:#d8d8d8;display:flex;align-items:center;gap:4px;padding:0 2px 0 4px;font-weight:bold;touch-action:none}
+.win.act .tb{background:var(--title);color:#fff}
+.tb b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tb button{width:18px;height:16px;min-height:0;padding:0;color:#000}
+.wb{flex:1;min-height:0;display:flex;flex-direction:column;padding:3px 1px 1px;gap:3px}
+.win.max{left:0!important;top:0!important;width:100%!important;height:100%!important}
+.win.mini{display:none}
+.grip{position:absolute;right:2px;bottom:2px;width:14px;height:14px;cursor:nwse-resize;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 2px,var(--lo) 2px 3px,#fff 3px 4px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.win.max .grip,.win.dlg .grip{display:none}
+.tool{display:flex;flex-wrap:wrap;gap:3px;align-items:center;flex:none}
+.tool label{display:inline-flex;align-items:center;gap:4px}
+.stat{flex:none;display:flex;gap:3px;padding-right:15px}
+.stat>*{flex:1;border:1px solid;border-color:var(--lo) #fff #fff var(--lo);padding:1px 5px;min-height:18px;overflow:hidden;text-overflow:ellipsis}
+.scroll{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.dlg .wb{padding:12px;gap:14px}
+.dlg .msg{display:flex;gap:14px;align-items:flex-start;white-space:pre-line}
+.dlg .row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dlg .row .btn{min-width:76px}
+/* taskbar */
+#bar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--barh) + var(--sb));padding:3px calc(4px + var(--sr)) calc(3px + var(--sb)) calc(4px + var(--sl));display:flex;gap:4px;align-items:stretch;z-index:9000}
+#startb{font-weight:bold;padding:2px 7px}
+#tasks{flex:1;display:flex;gap:3px;min-width:0;overflow-x:auto;scrollbar-width:none}
+#tasks .btn{flex:0 1 150px;min-width:44px;justify-content:flex-start;padding:2px 6px;overflow:hidden}
+#tasks .btn span{overflow:hidden;text-overflow:ellipsis}
+#tasks .on{font-weight:bold}
+#tray{display:flex;align-items:center;gap:2px;padding:0 4px;background:var(--face)}
+#tray button{background:none;border:0;padding:0 5px;height:100%;display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.menu{position:absolute;z-index:9100;padding:3px;min-width:190px}
+.menu button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;padding:5px 14px 5px 7px;text-align:left}
+.menu button:hover,.menu button:focus-visible{background:var(--title);color:#fff;outline:0}
+.menu hr{border:0;border-top:1px solid var(--lo);border-bottom:1px solid #fff;margin:3px 1px}
+#start{left:4px;bottom:calc(var(--barh) + var(--sb));display:flex;max-height:calc(100% - var(--barh) - 8px)}
+#start .side{width:26px;flex:none;background:linear-gradient(#000080,#0a3a78);color:#fff;font-weight:bold;font-size:15px;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 3px}
+#start .list{overflow:auto;flex:1}
+#start .who{padding:5px 8px;color:#404040}
+#vol{right:4px;bottom:calc(var(--barh) + var(--sb));padding:12px;display:grid;gap:10px;width:220px}
+#vol label{display:grid;grid-template-columns:70px 1fr;align-items:center}
+input[type=range]{accent-color:#000080;min-width:0;width:100%;height:20px;margin:0}
+/* apps */
+pre{margin:0;font:13px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.doc{padding:8px 10px;user-select:text;-webkit-user-select:text}
+textarea.doc{resize:none;font:13px/1.5 var(--mono);width:100%;border-radius:0;outline-offset:-3px}
+.files{width:100%;border-collapse:collapse}
+.files th{position:sticky;top:0;text-align:left;font-weight:normal;background:var(--face);border:1px solid;border-color:#fff var(--lo) var(--lo) #fff;padding:2px 6px}
+.files td{padding:2px 6px;white-space:nowrap}
+.files td:first-child{width:60%;white-space:normal}
+.files td button{display:flex;gap:6px;align-items:center;background:none;border:0;padding:1px;text-align:left;overflow-wrap:anywhere}
+.files tr.sel td{background:var(--title);color:#fff}
+.files .dim svg{opacity:.5}
+.mail{flex:1;min-height:0;display:grid;grid-template:minmax(90px,38%) 1fr/118px 1fr;gap:3px}
+.mail .fold{grid-row:1/3;padding:4px}
+.mail .fold button{display:flex;gap:5px;align-items:center;width:100%;background:none;border:0;padding:4px;text-align:left}
+.mail .fold .on{background:var(--title);color:#fff}
+.mail .files .new{font-weight:bold}
+.head{border-bottom:1px solid var(--lo);padding-bottom:6px;margin-bottom:8px;font:12px/1.5 var(--sans)}
+.compose{display:grid;grid-template-columns:60px 1fr;gap:5px;padding:6px;align-items:center;grid-auto-rows:min-content;grid-template-rows:auto auto minmax(80px,1fr);height:100%;background:var(--face)}
+.compose textarea{grid-column:1/3;height:100%;resize:none;font:13px/1.5 var(--mono)}
+.compose .tool{grid-column:1/3}
+.minebox{align-self:center;background:var(--face);padding:8px;border:2px solid;border-color:#fff var(--lo) var(--lo) #fff}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;margin-bottom:6px;background:var(--face)}
+.led{background:#000;color:#ff2020;font:bold 22px/1 var(--mono);padding:3px 4px;letter-spacing:1px}
+.mhead .btn{width:32px;height:32px;padding:0}
+.mgrid{display:grid;grid-template-columns:14px repeat(9,var(--c));--c:24px;touch-action:manipulation}
+.mgrid i{font-style:normal;font-size:10px;color:#505050;display:flex;align-items:center;justify-content:center}
+.mgrid button{width:var(--c);height:var(--c);padding:0;border:2px solid;border-color:#fff var(--lo) var(--lo) #fff;background:var(--face);font:bold 15px/1 var(--mono);display:flex;align-items:center;justify-content:center;-webkit-touch-callout:none}
+.mgrid button.o{border:1px solid #a0a0a0;border-width:1px 0 0 1px}
+.mgrid button.x{background:#e04040}
+.paint{flex:1;min-height:0;display:flex;gap:4px}
+.ptools{display:grid;grid-template-columns:26px 26px;gap:2px;align-content:start}
+.ptools .btn{width:26px;height:26px;padding:0;min-height:0}
+.pcan{flex:1;overflow:auto;background:var(--lo);padding:4px;min-width:0}
+canvas{image-rendering:pixelated;display:block}
+.pcan canvas{width:640px;height:400px;cursor:crosshair;touch-action:none;background:#fff}
+.pal{display:grid;grid-template-columns:repeat(8,20px);gap:2px}
+.pal button{width:20px;height:20px;border:1px solid;border-color:var(--dk) #fff #fff var(--dk);padding:0}
+.pal button.on{outline:2px solid #000080;outline-offset:-1px}
+.photo{background:#000;display:flex;align-items:center;justify-content:center;flex:1;min-height:0;overflow:hidden}
+.photo canvas{width:min(100%,480px);aspect-ratio:4/3}
+.sl{display:grid;grid-template-columns:auto 1fr auto auto 1fr;gap:4px 8px;align-items:center;flex:none}
+.cass{background:#3a3a3e;color:#ddd;padding:10px;flex:none;border:1px solid #000}
+.cass .lab{background:#e4dfc8;color:#222;padding:5px 8px;font:13px var(--mono)}
+.reels{display:flex;justify-content:center;gap:70px;padding:8px}
+.reels svg.spin{animation:sp 3s steps(12) infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cass canvas{width:100%;height:44px;background:#0c100c}
+.cmd{background:#000;color:#c0c0c0;padding:6px 8px;font:14px/1.4 var(--mono);user-select:text;-webkit-user-select:text}
+.cmd pre{font:inherit}
+.cmd form{display:flex}
+.cmd input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;padding:0;caret-color:#fff}
+.notes li{margin:0 0 7px;display:flex;gap:8px}
+.notes ul{padding:0;margin:8px 0;list-style:none}
+.notes h2{font-size:14px;margin:0}
+/* CRT */
+#crt{position:fixed;inset:0;pointer-events:none;z-index:9900;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.075) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.34) 100%);box-shadow:inset 0 0 70px rgba(140,255,230,.05)}
+#crt::after{content:"";position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.09) 0 1px,transparent 1px 4px,rgba(0,0,0,.12) 4px 5px,transparent 5px 11px)}
+#crt.gl::after{opacity:.8}
+#screen.jit{transform:translateX(1px)}
+.safe #crt::after{display:none}.safe #screen.jit{transform:none}
+/* boot + endings */
+#boot,#cine{position:fixed;inset:0;z-index:9800;background:#000;color:#c8c8c8;font:15px/1.55 var(--mono);padding:calc(24px + var(--st)) 24px calc(24px + var(--sb));overflow:auto}
+#boot pre,#cine pre{font:inherit;max-width:78ch}
+#skip{position:absolute;right:14px;bottom:calc(14px + var(--sb));background:none;border:0;color:#9a9a9a;padding:8px}
+#boot button:focus-visible,#cine button:focus-visible{outline:1px dotted #fff}
+.power{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:20px}
+.power h1{font:bold clamp(30px,6vw,52px)/1.05 var(--sans);margin:0;color:#dfe8e8}
+.power p{margin:0;max-width:46ch;color:#a9b4b4}
+.warm{position:absolute;inset:0;background:var(--desk);animation:warm .9s ease-out both}
+@keyframes warm{0%{transform:scale(.2,.003);filter:brightness(2.2)}45%{transform:scale(1,.004);filter:brightness(1.8)}100%{transform:none;filter:none}}
+.safe .warm{animation:fade .8s both}
+@keyframes fade{from{opacity:0}}
+#cine .end{max-width:720px;margin:24px auto;background:var(--face);color:#000;font:13px/1.5 var(--sans);padding:3px}
+#cine .end .in{padding:16px 18px;display:grid;gap:12px}
+#cine .end h2{margin:0;font-size:24px;line-height:1.1}
+#cine .end p,#cine .end ul{margin:0}
+.cur{animation:cur 1.1s steps(2) infinite}@keyframes cur{50%{opacity:0}}
+@media(max-width:959px),(max-height:480px){
+ :root{--barh:46px}
+ body{font-size:14px}
+ .win:not(.dlg){left:0!important;top:0!important;width:100%!important;height:100%!important}
+ .grip{display:none}
+ .win.dlg{max-width:calc(100% - 24px)}
+ .tb{height:34px}.tb button{width:32px;height:26px}.tb .mx{display:none}.dlg .tb button{width:32px}
+ .btn{min-height:36px}
+ .stat{padding-right:0}
+ #icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;padding:10px;max-height:100%;overflow:auto}
+ .ico{position:static;width:auto;height:84px;touch-action:auto}
+ #tasks .btn{flex:0 0 auto;max-width:120px}
+ .files td{padding:5px 6px}.files .sz{display:none}.files td button{min-height:32px}
+ .mail{grid-template:auto minmax(110px,34%) 1fr/1fr}.mail .fold{grid-row:auto;display:flex;overflow-x:auto}.mail .fold button{width:auto;min-height:34px}
+ pre,textarea.doc{font-size:14.5px}
+ input,textarea,select,.cmd input,.compose textarea,textarea.doc{font-size:16px!important}
+ .mgrid{--c:min(36px,calc((100vw - 60px)/9))}
+ .paint{flex-direction:column}.ptools{grid-template-columns:repeat(5,40px)}.ptools .btn{width:40px;height:36px}
+ .pcan canvas{width:100%;height:auto;aspect-ratio:320/200}
+ .pal{grid-template-columns:repeat(8,1fr);flex:1 1 100%}.pal button{width:100%;height:28px}
+ .sl{grid-template-columns:auto 1fr auto}
+ .menu button{min-height:40px}
+ #tray button{padding:0 4px;white-space:nowrap}
+ #crt{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 70%,rgba(0,0,0,.16) 100%)}
+}
+/* phone held sideways: controls move beside the content, bars get thinner */
+@media(max-height:480px){
+ :root{--barh:36px}
+ .tb{height:28px}.tb button{height:22px}.btn{min-height:30px}
+ .tool .btn{padding:2px 8px}
+ .paint{flex-direction:row}.ptools{grid-template-columns:40px 40px}.ptools .btn{height:32px}
+ .pcan{display:grid;place-items:center}.pcan canvas{width:auto;height:100%;max-width:100%}
+ .pal{grid-template-columns:repeat(16,1fr);flex:1 1 46%}.pal button{height:26px}
+ .mail{grid-template:auto 1fr/40% 1fr}.mail .fold{grid-column:1/3}
+ .mail .fold button{min-height:28px}
+ .w-mines .wb{display:grid;grid-template:auto 1fr/1fr auto;gap:4px 8px}.w-mines .minebox{grid-area:1/2/3/3;padding:4px}.w-mines .stat{align-items:start}
+ .w-mines .mhead{padding:2px 6px;margin-bottom:2px}.w-mines .mhead .btn{min-height:30px;height:30px}
+ .mgrid{--c:calc((100dvh - 150px)/9)}
+ .w-photo .wb{display:grid;grid-template:auto auto auto 1fr/minmax(230px,38%) 1fr;gap:6px}.w-photo .photo{grid-area:1/2/5/3}.w-photo .photo canvas{width:auto;height:100%;max-width:100%}
+ .w-photo .stat{align-self:end}
+ .w-tape .wb{display:grid;grid-template:auto auto 1fr/1fr 1fr}.w-tape .cass{grid-area:2/1/4/2;align-self:start}.w-tape .wb>.tool:nth-of-type(3){grid-area:1/2}.w-tape .scroll{grid-area:2/2/4/3}
+ .reels{padding:4px}.power{gap:10px}.power svg[width="96"]{width:56px;height:56px}
+}
+@media(prefers-reduced-motion:reduce){.reels svg.spin,.cur,.ico.land{animation:none}#screen{transition:none}}
+</style>
+</head>
+<body>
+<div id="screen">
+ <div id="desk"><div id="icons"></div></div>
+ <div id="start" class="menu" hidden></div>
+ <div id="ctx" class="menu" hidden></div>
+ <div id="vol" class="menu" hidden></div>
+ <div id="bar"><button id="startb" class="btn" aria-haspopup="true"></button><div id="tasks"></div>
+  <div id="tray" class="sunk"><button id="fullb" hidden></button><button id="crtb"></button><button id="volb" aria-label="Sound"></button><button id="clock" aria-label="Clock">02:58</button></div></div>
+</div>
+<div id="cine" hidden></div>
+<div id="boot"></div>
+<div id="crt"></div>
+<script>
+'use strict';
+// ============================================================================
+// 1. Virtual File System, Emails (12+), Audio Transcripts & Mystery Scripts
+// ============================================================================
+
+// The one source of truth for the sealed folder. Every clue below is built from it.
+const CODE = '7294';
+const NUM = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+  0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+const DTMF = {1:[697,1209],2:[697,1336],3:[697,1477],4:[770,1209],5:[770,1336],6:[770,1477],7:[852,1209],8:[852,1336],9:[852,1477],0:[941,1336]};
+// Marcus's saved Mines board. The ten mines draw the last digit of CODE.
+const SAVE_MINES = ['D3','G3','D4','G4','D5','E5','F5','G5','G6','G7'];
+const toHex = s => [...s].map(c => c.charCodeAt(0).toString(16).toUpperCase()).join(' ');
+
+const ROOT = 'C:\\Archive04';
+const DIRS = ['C:', ROOT, ...['Games','Local_Mail','Photos','Recordings','Sealed_Archive','Shift_Logs','Sketches','System','Work_Docs'].map(d => ROOT + '\\' + d)];
+const SEALED = ROOT + '\\Sealed_Archive', DOCS = ROOT + '\\Work_Docs', SYS = ROOT + '\\System';
+
+const EVIDENCE = {
+  bin:    ['Discarded shift log', 'The log for 11-19 was deleted, not missing. Marcus was at this desk at 03:17.', 'Shift_Logs is one log short. Look in the Recycle Bin and restore it.'],
+  photo:  ['Stairwell frame', 'STAIR_C3.BMP has something scratched on the dark wall. First digit.', 'Open STAIR_C3.BMP in Photo Viewer. Raise Brightness or tick Invert.'],
+  plan:   ['Unit 04 floor plan', 'A room was drawn on the plan in ink the color of the paper. Second digit.', 'Open Sketches\\floorplan_u04.bmp. Use the Fill Bucket on the white, or tick Invert.'],
+  tape:   ['Extension 04 recording', 'One key pressed three times on a dead line, then the same number in Morse. Third digit.', 'Play Tape 02 to the end. System\\TONES.TXT lists the key tones, and CMD can decode Morse.'],
+  mines:  ['Saved Mines board', 'Marcus kept one board. The mines are placed to be read as a shape. Fourth digit.', 'Read Games\\mines_save.dat, or load it from the Game buttons in Mines, and look at the shape the flags make.'],
+  hidden: ['Hold file', 'HOLD317.BAT keeps setting the clock back so a deletion job never comes due.', 'System has hidden files. Use DIR /A in CMD, or Show Hidden Files, then read HOLD317.BAT.'],
+  sealed: ['Record 03_17.dat', 'The dictation line from 11-19-87, and what can be done with it.', 'Put the four digits together: stairwell, floor plan, tape, Mines. Open Sealed_Archive and read 03_17.dat.']
+};
+
+// ---- text files -------------------------------------------------------------
+// F(dir, name, date, body, options). pts = how much reading it unsettles the machine.
+const FILES = [];
+const F = (dir, name, date, body, o = {}) => FILES.push({ path: dir + '\\' + name, dir, name, date, body, kind: 'txt', pts: 1, ...o });
+const D = s => ROOT + '\\' + s;
+
+F('Desktop','ReadMe_First.txt','11-24-99 16:40',`To whoever is covering Unit 04 tonight,
+
+Thank you for taking the holiday shift. It should be quiet. The building is empty from Wednesday night to Monday, apart from you.
+
+What the job is:
+  - Stay logged in at this machine from 22:00 to 06:00.
+  - If anything prints, put it in the tray.
+  - Write up anything odd. Use MY_NOTES in Work Docs. It saves.
+
+Marcus was the night operator here until last week. His files are still on the machine because nobody has told me what to do with them. Arthur says he gave notice. I would read his shift logs before you make up your mind about that. One of them is missing from the folder.
+
+Case Notes, in the Start menu, keeps a list of what you have found and will give you a nudge if you ask it.
+
+If you get stuck, I left a longer note in Inbox, under Drafts. I did not send it, because sent mail gets read.
+
+The clock on this machine is unreliable. IT knows.
+
+Claire Osei
+Day clerk`, { notesBtn: true });
+
+F(D('Work_Docs'),'HANDOVER.TXT','11-24-99 17:02',`HANDOVER, UNIT 04, HOLIDAY COVER
+
+Heating      goes off at 23:00, comes back at 05:00
+Coffee       second shelf. The machine leaks. Use a towel.
+Hall B       floor may be wet. Facilities have been told four times.
+             There is no pipe above it.
+Stairs       light on the landing is on a timer
+Phone        does not work. Has not worked since before my time.
+Marcus       if he comes in for his things, let him have them,
+             and please ask him to call me.
+
+C.O.`);
+F(D('Work_Docs'),'HR_MEMO_14.TXT','11-01-99 09:15',`MERIDIAN DATA ARCHIVES
+HR MEMO 14: NIGHT WORKING
+
+1. Night operators work alone. One badge, one person, one timesheet.
+2. Operators do not leave the workstation unattended between 03:00 and 03:30, when scheduled jobs run.
+3. Overtime is not paid for time the operator chooses to remain on site.
+4. Units that are closed do not appear on the night roster. Staff should not refer to closed units in correspondence.
+5. Any operator who hears an alarm should wait for the day supervisor.
+
+Item 5 replaces the previous item 5.`);
+F(D('Work_Docs'),'STICKY.TXT','11-16-99 04:41',`(stuck to the monitor, typed up so I stop losing it)
+
+buy milk
+call Mom Sunday
+Claire's chair, put it BACK
+IT ticket no. 4 re clock. be polite
+
+four places, four numbers, in this order:
+stairs / plan / tape / mines
+
+dir only shows you what it wants to. dir /a`);
+
+F(D('Shift_Logs'),'INDEX.TXT','11-22-99 08:30',`SHIFT LOG INDEX, NOVEMBER (M. DUNN)
+
+SL_991112.TXT    filed
+SL_991115.TXT    filed
+SL_991117.TXT    filed
+SL_991119.TXT    not in folder
+
+Logs should not be removed from this folder. If you removed it, please put it back.
+C. Osei, 11-22`);
+F(D('Shift_Logs'),'SL_991112.TXT','11-12-99 06:04',`SHIFT LOG  11-12-99  M. DUNN
+
+22:00  On. Migrated reels 211 to 219. Fine.
+01:30  Reel 220 is labelled Unit 04 and dated 1987. Not on my list. Set aside.
+02:50  Coffee. Towel.
+03:17  Clock stuck. Watched it for what felt like a good while. My watch said 03:26 when it moved.
+04:10  Hall B wet from the far end to about halfway. The far end is a wall.
+06:00  Off.`);
+F(D('Shift_Logs'),'SL_991115.TXT','11-15-99 06:02',`SHIFT LOG  11-15-99  M. DUNN
+
+22:00  On.
+23:40  Played reel 220. It is the dictation line. Mostly room noise. A woman reading out times.
+02:15  Checked the staff list for 1987. The night operator for Unit 04 is blank. Not vacant. Blank.
+03:17  Clock.
+03:17  Took a still off each camera while I waited. They came out dark. Saved them in Photos anyway.
+03:17  Still.
+06:00  Off.`);
+F(D('Shift_Logs'),'SL_991117.TXT','11-17-99 06:07',`SHIFT LOG  11-17-99  M. DUNN
+
+22:00  On.
+00:20  Paced out Unit 04 against the lease drawing. Inside is eleven feet shorter than outside.
+01:05  Marked it on the plan. Used a color Arthur will not notice.
+02:30  Found the retention schedule. One Category S record, twelve years, destroy at 03:18 on the 19th.
+03:17  I know what the clock is for now, or what I could use it for.
+04:00  Asked for the job to be postponed.
+06:00  Off.`, { pts: 2, drift: ['06:00  Off.', '06:00  Did not go off.'], ps: 'P.S. You have read this one already.' });
+F(D('Shift_Logs'),'SL_991127.TXT','11-27-99 03:17',`SHIFT LOG  11-27-99  RELIEF
+
+22:00  On.
+02:58  Relief sat down and read the note from Claire.
+03:09  Relief went through the logs in order.
+03:17  Relief opened this file and checked the date on it.
+03:17  Relief checked the date on the taskbar.
+03:17`, { pts: 4, when: s => s.anomaly >= 26 });
+
+F(D('Local_Mail'),'INBOX.MBX','11-25-99 11:20','',{ kind:'mail', size: 48211 });
+F(D('Local_Mail'),'MAILRULE.TXT','11-19-99 08:35',`RULES ON THIS MAILBOX
+
+1. Copy all mail to and from MDUNN to APELL.
+2. If subject contains "Bay 2", move to deleted.
+3. If subject contains "Hallam", move to deleted.
+
+Drafts are not covered by rules.
+
+Rules last changed 11-19-99 08:35 by APELL.`, { pts: 2 });
+
+[['LOBBY_C1','lobby'],['HALLB_C2','hall'],['STAIR_C3','stair'],['RACK_C4','rack'],['U04_C5','door']].forEach(([n, k]) =>
+  F(D('Photos'), n + '.BMP', '11-15-99 03:17', '', { kind: 'photo', ref: k, size: 43254 }));
+
+[['TAPE_01','11-14-99 03:21',0],['TAPE_02','11-16-99 03:31',1],['TAPE_03','11-17-99 02:44',2],['TAPE_04','11-19-87 03:17',3]].forEach(([n, d, i]) =>
+  F(D('Recordings'), n + '.WAV', d, '', { kind: 'tape', ref: i, size: 220544 + i * 7168 }));
+
+F(D('Sketches'),'floorplan_u04.bmp','11-17-99 01:05','',{ kind:'paint', ref:'plan', size: 32118 });
+F(D('Sketches'),'claires_chair.bmp','11-04-99 04:12','',{ kind:'paint', ref:'chair', size: 32118 });
+
+F(D('Games'),'mines_save.dat','11-18-99 02:59',`MINES SAVE  SLOT 1  PLAYER MDUNN
+9 X 9, 10 MINES
+
+${SAVE_MINES.slice(0,5).join('  ')}
+${SAVE_MINES.slice(5).join('  ')}
+
+NOTE: this is the fourth one. Do not play it, look at it. Put a flag on every mine and read the flags.
+In Mines, the "Load SAVE" button sets this board up.`, { pts: 2, clue: 'mines' });
+F(D('Games'),'SCORES.TXT','11-18-99 03:16',`MINES, FASTEST TIMES
+
+  M DUNN     41 s     10-30-99
+  M DUNN     44 s     11-06-99
+  C OSEI     97 s     11-05-99   (lunch)
+  M DUNN    197 s     11-18-99   03:17
+  R H       197 s     11-19-87   03:17`, { pts: 2, drift: ['  C OSEI     97 s     11-05-99   (lunch)', '  RELIEF      0 s     11-26-99   (not finished)'] });
+
+F(SYS,'TECHNOTE.TXT','10-26-99 14:20',`TECH NOTE, U04-WS1
+Gil, IT-Unit04
+
+Replaced CMOS battery       09-14   clock still wrong
+Replaced motherboard        10-04   clock still wrong
+Replaced workstation        10-19   clock still wrong
+
+It is right all day. It is right until 03:17. Network time puts it straight at 06:00.
+I am not replacing the desk.`);
+F(SYS,'TONES.TXT','11-09-99 10:05',`KEYPAD TONES, FOR THE TEST SET
+
+          1209   1336   1477  Hz
+  697      1      2      3
+  770      4      5      6
+  852      7      8      9
+  941      *      0      #
+
+Each key is one row tone plus one column tone.
+For Morse, use DECODE at the command prompt. Example:  decode ... --- ...`);
+F(SYS,'CLOCK.LOG','11-26-99 02:58',`U04-WS1 CLOCK LOG
+
+11-22  03:17  set back 1 minute   user MDUNN
+11-23  03:17  set back 1 minute   user MDUNN
+11-24  03:17  set back 1 minute   user MDUNN
+11-25  03:17  set back 1 minute   user MDUNN
+11-26  03:17  set back 1 minute   user MDUNN
+
+Entries are written after the event.`, { pts: 2 });
+F(SYS,'HOLD317.BAT','11-18-99 23:52',`@ECHO OFF
+REM HOLD317   M. DUNN   11-18-99
+REM
+REM PURGE_04 is due at 03:18. It goes by this clock, and it tries again
+REM every night until it gets there. So it does not get there.
+:HOLD
+IF %TIME% GEQ 03:18 TIME 03:17
+REM
+REM Needs somebody logged in. If the session closes, the hold drops.
+REM I cannot send the record out while it is sealed. Once it is open:
+REM   ${toHex('pull_archive')}
+REM   (decode that at the prompt)
+GOTO HOLD`, { hidden: true, pts: 3, clue: 'hidden' });
+F(SYS,'DOORLOG.DAT','11-26-99 02:58',`DOOR SYSTEM, UNIT 04, BADGES WITH NO EXIT
+
+IN                STAFF NO.   NAME         OUT
+11-18-87  21:58   ${CODE[0]}--${CODE[3]}        (removed)    
+11-18-99  22:01   5518        M DUNN       
+11-25-99  21:56   0000        RELIEF       
+
+3 on site.`, { hidden: true, pts: 3 });
+F(SYS,'RETAIN.INI','11-01-99 09:00',`[PURGE_04]
+Category=S
+Folder=${SEALED}
+Records=1
+RetainYears=12
+Due=11-19-99 03:18
+Retry=nightly
+Status=waiting for 03:18
+Contact=APELL`, { hidden: true, pts: 2 });
+
+// ---- sealed folder ----
+F(SEALED,'INCIDENT.TXT','11-20-87 15:00',`MERIDIAN DATA ARCHIVES
+INCIDENT SUMMARY, 11-20-87
+Prepared by A. Pell, assistant supervisor
+
+At 03:17 on 11-19-87 the carbon dioxide system in Unit 04, Bay 2 discharged after a heat alarm. The alarm was a faulty panel. There was no fire.
+
+The bay was unoccupied.
+
+Bay 2 will be closed off and taken out of the drawings. Unit 04 will not appear on the night roster. Records relating to the event are Category S and will be held for twelve years.
+
+No further action.`, { pts: 0 });
+F(SEALED,'R_HALLAM.TXT','11-20-87 15:10',`STAFF CARD
+
+Name         HALLAM, RUTH
+Staff no.    ${CODE}
+Post         Night operator, Unit 04
+Started      02-09-84
+Shift        22:00 to 06:00, alone
+Next of kin  Sister. Number on file.
+
+Badge in     11-18-87  21:58
+Badge out
+
+Card withdrawn 11-20-87. Reason given: "unit closed".`, { pts: 0 });
+F(SEALED,'03_17.dat','11-19-87 03:17',`UNIT 04, CATEGORY S, RECORD 1 OF 1
+Dictation line, 11-19-87. Copied off reel 220 by M. Dunn.
+
+03:09  Night operator, Unit 04. Heat alarm on panel two. No smoke that I can see. Going into Bay 2 to look at the drives.
+03:12  It is the panel. The drives are fine. I am bringing the tapes out anyway.
+03:15  The door has closed on the interlock. This line rings at the desk, and I am the person who sits at the desk.
+03:17  That is the gas. It is louder than they said in the training. I would like somebody to write down that I was here. Ruth Hallam, ${[...CODE].map(d => NUM[d]).join(' ')}.
+
+       (no further entries)
+
+-----
+Added by M. Dunn, 11-19-99
+
+The company report says the bay was empty. This is the only thing that says it was not, and PURGE_04 erases it the first time that clock reads 03:18.
+
+So the clock does not read 03:18. That is all it is. The hold needs somebody logged in, so I stayed logged in. I can hold it or I can leave, and I cannot do both.
+
+You can. From this desk there are three things to do with it.
+
+1. REPORT. Send the summary to Arthur from Inbox, with this record attached. He will deal with it the way he dealt with it before.
+
+2. PURGE. Type  purge /confirm  in CMD, then empty the Recycle Bin. After that there is nothing left to sit here for.
+
+3. PULL ARCHIVE. Type  pull_archive  in CMD. It sends the record to the county coroner over the modem, which is outside this building and outside our schedule. It checks three things against each other: my last log, the hold file, and this record. You need to have found all three.`, { clue: 'sealed', pts: 0 });
+
+F('Desktop','03_17.txt','11-26-99 03:17',`You keep looking at the clock.
+
+It is not broken. Somebody is leaning on it.
+
+Kettle works if you hold the switch down.`, { pts: 3, when: s => s.ev.drop });
+
+// ---- recycle bin (restored items move into Work_Docs) ----
+const BIN = [
+  { id:'log', name:'SL_991119.TXT', date:'11-19-99 03:17', by:'APELL', keep:true, clue:'bin', pts:3, body:`SHIFT LOG  11-19-99  M. DUNN
+
+22:01  On. Brought two flasks.
+23:52  Wrote the hold file. Put it in System and hid it.
+01:20  Opened the sealed folder. Closed it again. Made a cup of tea. Opened it again.
+02:40  Copied reel 220 into the record so the two are in one place.
+03:16  Clock is coming up to it.
+03:17  Hold works.
+03:17  Phone rang. The phone here is not connected to anything.
+03:17  Told her it was written down now.
+03:17  I will go home when it says 03:18.
+
+(File deleted 11-19-99 08:33 by APELL)` },
+  { id:'draft', name:'DRAFT_TO_CLAIRE.TXT', date:'11-18-99 21:40', by:'MDUNN', keep:true, pts:3, body:`Claire,
+
+In case I am not in on Friday. The sealed folder takes four digits. I am not putting them in one place, because everything I send gets copied to Arthur. They are in four places and they go in this order.
+
+1. The stairwell photo. It is too dark. Turn the brightness up. It is also how many steps there are, which you counted for me.
+2. My floor plan. It looks empty. Pour some paint into it.
+3. Tape 02. The key that gets pressed. The beeps at the end are the same number.
+4. My saved Mines board. You have already told me what it looks like, only you said it was a chair upside down.
+
+It is somebody's staff number. I would like you to know that before you know whose.
+
+M.` },
+  { id:'rota', name:'ROSTER_DEC_v2.TXT', date:'11-19-99 08:31', by:'APELL', pts:2, body:`NIGHT ROSTER, DECEMBER (draft 2, A. Pell)
+
+Unit 01     Whitlock
+Unit 02     Baines
+Unit 03     Baines / Whitlock
+Unit 05     vacant
+
+Note to self: M.D. never on roster. Check October and November say the same before anyone asks.` },
+  { id:'lunch', name:'LUNCH_ORDER.TXT', date:'11-10-99 11:48', by:'COSEI', pts:0, body:`Friday order
+
+Claire     tuna, no onion
+Gil        same as last week
+Arthur     not in
+Marcus     asleep, save him half
+R.         ` }
+];
+BIN.forEach(b => F(DOCS, b.name, b.date, b.body, { pts: b.pts, clue: b.clue, when: s => s.restored.includes(b.id) }));
+
+// ---- email ------------------------------------------------------------------
+const WHO = { M:'Marcus Dunn', C:'Claire Osei', A:'Arthur Pell', I:'IT-Unit04', R:'Relief, Unit 04' };
+const MAIL = [];
+const E = (id, box, from, to, date, subj, body, o = {}) => MAIL.push({ id, box, from: WHO[from], to: WHO[to] || to, date, subj, body, ...o });
+
+E('m01','inbox','I','M','10-27-99 09:12','Clock on U04-WS1 (third ticket)',`Marcus,
+
+I have now replaced the battery, the board and the machine. The clock still stops at 03:17 on your shift and on nobody else's.
+
+I am not saying you are changing it. I am saying that the log says the user who changed it is you.
+
+If you would like to stop changing it, that would close the ticket.
+
+Gil
+IT-Unit04`);
+E('m02','sent','M','I','10-28-99 04:02','Re: Clock on U04-WS1 (third ticket)',`Gil,
+
+I do not touch the clock. I look at it a lot. If that counts then fair enough.
+
+Is there anything on this machine that is supposed to run just after quarter past three? It feels like something waiting its turn.
+
+Marcus`);
+E('m03','inbox','A','All staff','11-01-99 09:00','Year-end retention schedule',`All,
+
+Category S records reaching the end of their twelve-year hold will be destroyed this month by scheduled job. No operator action is required. Nobody needs to open, move or read a Category S folder in order for this to happen.
+
+Please also review HR Memo 14, which has been updated.
+
+A. Pell
+Supervisor, Night Operations`);
+E('m04','inbox','C','M','11-03-99 08:22','Hall B again',`Morning. Or goodnight.
+
+Hall B was wet again when I came in. Facilities say there is no pipe up there and they would like us to stop calling. It starts at the far wall and comes towards the desk. I put the yellow sign out.
+
+Also you have had my chair. I can tell, because it is upside down on the desk like a school.
+
+Claire`);
+E('m05','sent','M','C','11-04-99 04:15','Re: Hall B again',`Sorry about the chair. I was mopping.
+
+I drew it for you in Paint, it is in Sketches. It looks the same as the board I just cleared in Mines, flags and all. I have kept the save.
+
+41 seconds is still the record by the way.
+
+M.`);
+E('m06','inbox','A','M','11-08-99 10:30','Your request for drawings',`Marcus,
+
+The lease drawing is the correct drawing. There is no Bay 2 in Unit 04, so there is no drawing of it, so I cannot send you one.
+
+I would be grateful if you kept to the migration list.
+
+A.P.`);
+E('m07','inbox','I','M','11-09-99 10:11','Extension 04',`Marcus,
+
+You asked for a line check on extension 04. It was disconnected at the frame in November 1987. There is no pair. The handset is an ornament.
+
+If you are recording tones off it, that is induction from the lights. I have put a tone chart in System in case it makes you feel better.
+
+Gil`);
+E('m08','inbox','C','M','11-10-99 08:40','Photos',`Did you mean to save those stills so dark? I thought the stairwell one was blank until I turned my monitor all the way up, and then I did not much like it.
+
+I have not told Arthur. I do not think I would know what to say.
+
+C.`);
+E('m09','inbox','A','M','11-12-99 11:05','Badge use',`Marcus,
+
+The door system shows two members of staff in Unit 04 during your shifts. You are contracted to work alone.
+
+Do not lend your badge. Do not prop the door.
+
+A.P.`);
+E('m10','sent','M','A','11-12-99 22:20','Re: Badge use',`Arthur,
+
+I am on my own in here. The second number is not mine. It starts with a ${CODE[0]} and ends with a ${CODE[3]} and it is not on the staff list, at least not on the one I am allowed to see.
+
+It badged in twelve years ago and has not badged out. Is that something you would want to look at?
+
+Marcus`);
+E('m11','inbox','C','M','11-16-99 08:55','Re: stairs',`You asked, so I counted. ${NUM[CODE[0]][0].toUpperCase() + NUM[CODE[0]].slice(1)} down to the landing. I felt very silly.
+
+Why do you need to know how many stairs there are?
+
+C.`);
+E('m12','sent','M','A','11-17-99 04:00','One record',`Arthur,
+
+There is one Category S record due on Friday at 03:18. I am asking for it to be postponed until somebody has read it. I do not mind who.
+
+Marcus`);
+E('m13','inbox','A','M','11-17-99 10:12','Re: One record',`Marcus,
+
+The job runs as scheduled. Go home at six like everybody else.
+
+A.P.`);
+E('m14','inbox','A','C','11-19-99 08:40','Unit 04 cover',`Claire,
+
+Marcus telephoned last night from Unit 04 and gave notice. Please clear his desk and his locker. Agency cover will be arranged for the holiday.
+
+There is no need to contact him.
+
+A.P.`,{ cc:'Unit 04' });
+E('m15','inbox','C','A','11-19-99 09:02','Re: Unit 04 cover',`Arthur,
+
+The phone in Unit 04 does not work.
+
+His car is still in the lot. His coat is on the hook and there are two flasks on the desk, one still warm. I have not cleared anything.
+
+Claire`,{ cc:'Unit 04' });
+E('m16','inbox','I','Unit 04','11-22-99 15:47','Open session on U04-WS1',`To whoever is sitting there,
+
+There is a session open for MDUNN. It has been open since the 18th. I cannot close it from here. It says the user is active.
+
+Please log him out if you see him.
+
+Gil`);
+E('m17','inbox','A','R','11-24-99 16:00','Holiday cover, instructions',`To the relief operator,
+
+Remain logged in until 06:00. Scheduled jobs need no help from you. You may see the clock lose time around 03:17. Leave it alone and it will pass.
+
+Anything you find that appears to be a record should be reported to me by reply, and to nobody else.
+
+A. Pell`);
+E('m18','inbox','C','R','11-25-99 11:20','Happy Thanksgiving',`Hello,
+
+There is half a pumpkin pie in the fridge with your name on it. I did not know your name so it says RELIEF.
+
+I have left you a proper note under Drafts in this mailbox.
+
+Claire`);
+E('m19','inbox','I','Unit 04','11-26-99 03:17','AUTO: time sync',`This is an automated message.
+
+U04-WS1 reported 03:17.
+U04-WS1 reported 03:17.
+U04-WS1 reported 03:17.
+
+Users active on U04-WS1:  3`,{ when: s => s.ev.sync });
+E('m20','inbox','M','R','11-26-99 03:17','handover',`You are doing fine. Better than I did.
+
+Kettle: hold the switch down. Hall B: walk on the left, it is dry on the left.
+
+Please do not log me out yet.
+
+M.`,{ when: s => s.ev.dunn });
+E('m21','inbox','A','R','11-26-99 03:17','Category S folder',`I am told the folder has been opened.
+
+Reply to this message with the log summary attached and it will be handled. You will not need to do anything else, and you will not need to come back.
+
+A.P.`,{ when: s => s.clues.sealed });
+E('d01','draft','C','R','11-25-99 11:34','For whoever covers nights (not sent)',`I am leaving this in Drafts because everything that gets sent is copied to Arthur.
+
+I think Marcus found something and hid the way to it on this machine. I am not good with computers, but this is what I have worked out.
+
+- The missing shift log is not missing. It is in the Recycle Bin. You can restore things from there. So is a letter he never sent me.
+
+- There is a sealed folder in My Computer that wants a four digit number. He put one digit each in four things: the stairwell photo, his floor plan, the second tape, and his saved Mines game. In that order.
+
+- The photo needs its Brightness turned right up, or Invert. The floor plan is white on white, so use the Fill Bucket. The tape is a phone key, and there is a chart in System. The Mines one is a shape, not a sum.
+
+- He told me once that DIR does not show everything and DIR /A does. He was looking at the System folder when he said it.
+
+If you type HINT in the CMD window it tells you what you have not looked at yet. I do not know who set that up.
+
+Claire`);
+E('d02','draft','M','A','11-19-99 03:17','REPORT: Unit 04 log summary',`Arthur,
+
+Summary of Unit 04 log for the night of 11-19-87, as recorded on the dictation line. Record 03_17.dat attached.
+
+The bay was not empty. Please confirm receipt.`,{ report: true });
+E('d03','draft','M','C','11-19-99 03:17','(no subject)',`Claire, I am all right. It is only that it has been the same minute for a while and`);
+
+// ---- tapes: t = seconds into the tape ----------------------------------------
+const TAPES = [
+  { name:'TAPE 01', label:'Room tone, Unit 04. 11-14-99', len:22, lines:[[0,'[tape hiss]'],[1.5,'M.D.: Room tone, Unit 04. Fourteenth of November, ten past three.'],[7,'[beeps, short and long:  .... --- .-.. -.. ]'],[15,'M.D.: That is not the fan. I switched the fan off.'],[20,'[click]']],
+    fx:[['voice',1.5,4],['morse',7,'HOLD'],['voice',15,3.4]] },
+  { name:'TAPE 02', label:'Extension 04, handset. 11-16-99', len:29, lines:[[0,'[fluorescent light, loud]'],[1.5,'M.D.: Extension four. The line was pulled in eighty-seven, so this should be nothing.'],[7,'[dial tone, faint]'],[10.5,`[key tone, three presses:  ${DTMF[CODE[2]].join(' + ')} Hz ]`],[14,'M.D.: Same key, three times. Right-hand column, third row down.'],[19,`[beeps:  ${MORSE[CODE[2]]} ]`],[23,'M.D.: And again, in case I missed it. That is my third number.'],[28,'[click]']],
+    clue:19, fx:[['buzz',0,28],['voice',1.5,4.4],['dial',7,3],['dtmf',10.5,CODE[2]],['voice',14,3.8],['morse',19,CODE[2]],['voice',23,3.6]] },
+  { name:'TAPE 03', label:'Stairwell. 11-17-99', len:26, lines:[[0,'[footsteps, going down]'],[7.5,`M.D.: ${NUM[CODE[0]][0].toUpperCase() + NUM[CODE[0]].slice(1)} to the landing. The drawing says eight.`],[13,`[footsteps, going down. ${NUM[CODE[0]][0].toUpperCase() + NUM[CODE[0]].slice(1)} of them]`],[19.5,'M.D.: I am stood still.'],[22,'[tape slows]'],[25.5,'[click]']],
+    fx:[['steps',.6,+CODE[0]],['voice',7.5,3.6],['steps',13,+CODE[0]],['voice',19.5,1.6],['drop',22,3.6]] },
+  { name:'TAPE 04', label:'Dictation line. No date on the box', len:30, loop:true, lines:[[0,'[static]'],[4,'R.H.: Night operator, Unit 04. It is three seventeen.'],[9,'[static]'],[14,'R.H.: ...the door has closed on the...'],[18,'[static]'],[21,'R.H.: I would like somebody to write down that I was here.'],[26,'[static]']],
+    late:[26,'M.D.: Written down.'], fx:[['static',0,30],['voice',4,3.4,1.7],['voice',14,2.2,1.7],['voice',21,3.8,1.7]] }
+];
+// ============================================================================
+// 2. State, Anomaly Tracker & Persistence (localStorage)
+// ============================================================================
+const KEY = 'desktop99.save', KEY_END = 'desktop99.endings', KEY_CFG = 'desktop99.config';
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? { ...d, ...v } : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const T0258 = 10680, T0317 = 11820;           // seconds since midnight
+const fresh = () => ({ anomaly: 0, sec: T0258, clues: {}, read: {}, drift: {}, mail: {}, ev: {}, restored: [], gone: [],
+  unlocked: false, hidden: false, purge: false, notes: '', icons: {}, pics: [], draft: '', sent: [], auto: [], compose: null, binFile: '' });
+let S = store.get(KEY, fresh());
+const ENDS = store.get(KEY_END, {});
+const CFG = store.get(KEY_CFG, { sfx: 70, fan: 8, mute: false, safe: matchMedia('(prefers-reduced-motion:reduce)').matches });
+
+let saveT = 0;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); };
+const saveNow = () => { clearTimeout(saveT); return store.set(KEY, S); };
+addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => document.hidden && saveNow());
+
+const nClues = () => Object.keys(S.clues).length;
+const act = () => S.anomaly <= 25 ? 1 : S.anomaly <= 55 ? 2 : S.anomaly <= 85 ? 3 : 4;
+
+function addAnomaly(n) {
+  // Acts I to III top out at 85. Only the sealed folder opens Act IV.
+  S.anomaly = Math.min(S.unlocked ? 100 : 85, S.anomaly + n);
+  paintMood(); save();
+}
+function clue(id) {
+  if (S.clues[id]) return;
+  S.clues[id] = 1;
+  addAnomaly(9);
+  sfx('disk');
+  refresh('notes');
+}
+/** Marks a file read, applies its anomaly and clue once, and returns its current text. */
+function readFile(f) {
+  const n = S.read[f.path] || 0;
+  if (n && f.drift && S.anomaly >= 55) S.drift[f.path] = 1;
+  S.read[f.path] = n + 1;
+  if (!n && f.pts) addAnomaly(f.pts);
+  if (f.clue) clue(f.clue);
+  save();
+  let t = f.body;
+  if (S.drift[f.path]) t = t.replace(f.drift[0], f.drift[1]) + (f.ps ? '\n\n' + f.ps : '');
+  return t;
+}
+function nextHint() {
+  const k = ['bin','photo','plan','tape','mines','sealed','hidden'].find(k => !S.clues[k]);
+  return k ? EVIDENCE[k][2] : 'You have everything. 03_17.dat lists the three things you can do with it.';
+}
+/** Everything visible in a folder: sub-folders first, then files. */
+function list(dir, all) {
+  const d = DIRS.filter(x => x !== dir && x.slice(0, x.lastIndexOf('\\')) === dir)
+    .map(p => ({ path: p, name: p.slice(p.lastIndexOf('\\') + 1), kind: 'dir', date: p === SEALED ? '11-19-87 03:17' : '03-08-99 09:00' }));
+  return d.concat(FILES.filter(f => f.dir === dir && (all || !f.hidden) && (!f.when || f.when(S))));
+}
+const fsize = f => f.size || f.body.length;
+// ============================================================================
+// 3. Window Manager (Drag, Resize/Max, Z-Index, Taskbar, Start Menu)
+// ============================================================================
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const narrow = () => innerWidth < 960 || innerHeight <= 480;
+const desk = $('#desk');
+
+// Pixel icons: "colour x y w h" rectangles on a 32 or 16 unit grid.
+const G = {
+  computer:'#000 3 3 26 19,#c0c0c0 4 4 24 17,#fff 4 4 24 1,#404040 7 6 18 12,#008080 8 7 16 10,#5fd0d0 9 8 6 1,#000 2 23 28 7,#dfdfdf 3 24 26 5,#808080 17 26 10 1,#00a000 5 26 2 1',
+  folder:'#000 2 6 12 3,#ffe07a 3 7 10 2,#000 2 9 28 19,#f0c030 3 10 26 17,#ffe898 3 10 26 1,#ffe898 3 10 1 17,#b88810 4 26 25 1',
+  sealed:'#000 2 6 12 3,#c8c8c8 3 7 10 2,#000 2 9 28 19,#a0a0a0 3 10 26 17,#e0e0e0 3 10 26 1,#000 12 15 9 9,#f0c030 13 18 7 5,#000 13 13 7 2,#000 13 13 1 5,#000 19 13 1 5,#000 16 19 1 3',
+  mail:'#000 2 8 28 18,#fff 3 9 26 16,#c0c0c0 4 10 2 1,#808080 5 11 3 1,#808080 8 13 3 1,#808080 11 15 3 1,#808080 14 17 4 1,#808080 18 15 3 1,#808080 21 13 3 1,#808080 24 11 3 1,#c00000 23 19 4 4,#808080 6 21 9 1,#808080 6 23 7 1',
+  mines:'#000 9 9 14 14,#000 11 7 10 18,#000 7 11 18 10,#000 15 3 2 26,#000 3 15 26 2,#000 7 7 2 2,#000 23 7 2 2,#000 7 23 2 2,#000 23 23 2 2,#fff 12 11 3 3',
+  paint:'#000 4 12 20 14,#fff 5 13 18 12,#e03030 7 15 5 4,#3050e0 14 15 5 4,#f0d020 7 20 5 3,#20a040 14 20 5 3,#000 23 3 5 6,#c08040 24 4 3 5,#808080 22 9 4 4,#f0c030 19 13 3 3',
+  photo:'#000 3 6 26 21,#fff 4 7 24 19,#000 6 9 20 13,#102030 7 10 18 11,#d0d8a0 19 11 3 3,#406060 7 17 18 4,#80a0a0 12 14 5 3',
+  cmd:'#000 2 4 28 24,#c0c0c0 3 5 26 3,#000080 4 5 20 2,#000 4 9 24 18,#fff 6 12 2 2,#fff 8 14 2 2,#fff 6 16 2 2,#fff 12 18 7 2',
+  tape:'#000 2 8 28 18,#505058 3 9 26 16,#e4dfc8 5 11 22 5,#c03030 5 11 22 1,#000 7 17 18 6,#fff 9 18 4 4,#fff 19 18 4 4,#000 10 19 2 2,#000 20 19 2 2',
+  bin:'#000 8 6 16 3,#dfdfdf 9 7 14 1,#000 13 4 6 2,#000 8 10 16 18,#c0c0c0 9 10 14 17,#606060 11 12 1 13,#606060 15 12 1 13,#606060 19 12 1 13,#fff 9 10 1 17',
+  binfull:'#000 9 3 6 6,#fff 10 4 4 5,#000 16 2 7 7,#fff 17 3 5 6,#808080 18 5 3 1,#000 7 8 18 3,#dfdfdf 8 9 16 1,#000 8 11 16 17,#c0c0c0 9 11 14 16,#606060 11 13 1 12,#606060 15 13 1 12,#606060 19 13 1 12,#fff 9 11 1 16',
+  txt:'#000 6 3 20 26,#fff 7 4 18 24,#5080d0 7 4 18 3,#808080 9 10 14 1,#808080 9 13 12 1,#808080 9 16 14 1,#808080 9 19 10 1,#808080 9 22 13 1',
+  dat:'#000 6 3 20 26,#dfdfdf 7 4 18 24,#404040 9 8 3 5,#404040 14 8 3 5,#404040 19 8 3 5,#404040 9 16 3 5,#404040 14 16 3 5,#dfdfdf 10 9 1 3,#dfdfdf 20 9 1 3',
+  bmp:'#000 6 3 20 26,#fff 7 4 18 24,#e03030 10 8 6 6,#3050e0 16 14 6 6,#f0d020 10 18 6 6',
+  help:'#000 6 3 20 26,#ffffc0 7 4 18 24,#c08000 7 4 18 2,#000080 13 9 7 2,#000080 18 11 2 4,#000080 15 14 3 2,#000080 15 16 2 3,#000080 15 21 2 2',
+  power:'#000 5 5 22 22,#c0c0c0 6 6 20 20,#c00000 15 8 2 8,#c00000 10 11 2 9,#c00000 20 11 2 9,#c00000 12 20 8 2',
+  warn:'#000 15 3 2 2,#000 13 5 6 4,#000 11 9 10 5,#000 8 14 16 6,#000 5 20 22 7,#000 3 24 26 4,#ffe000 15 5 2 4,#ffe000 13 9 6 5,#ffe000 11 14 10 5,#ffe000 8 19 16 5,#ffe000 5 24 22 3,#000 15 11 2 8,#000 15 21 2 3',
+  err:'#000 9 3 14 26,#000 5 6 22 20,#000 3 9 26 14,#d00000 9 4 14 24,#d00000 6 7 20 18,#d00000 4 10 24 12,#fff 10 10 3 3,#fff 19 10 3 3,#fff 13 13 6 6,#fff 10 19 3 3,#fff 19 19 3 3',
+  info:'#000 8 3 16 23,#000 4 7 24 15,#fff 8 4 16 21,#fff 5 8 22 13,#0000c0 15 7 3 3,#0000c0 13 12 5 2,#0000c0 15 12 3 9,#0000c0 13 20 7 2,#000 17 26 4 3',
+  logo:'#e04030 4 6 11 9,#30a050 17 6 11 9,#3060d0 4 17 11 9,#f0c020 17 17 11 9',
+  // 16 unit grid
+  $min:'#000 3 11 7 2', $max:'#000 3 3 10 9,#c0c0c0 4 5 8 6', $res:'#000 5 2 8 7,#c0c0c0 6 4 6 4,#000 3 6 8 7,#c0c0c0 4 8 6 4',
+  $x:'#000 4 4 2 2,#000 10 4 2 2,#000 5 5 2 2,#000 9 5 2 2,#000 6 6 4 3,#000 5 9 2 2,#000 9 9 2 2,#000 4 10 2 2,#000 10 10 2 2',
+  $back:'#000 3 7 10 2,#000 5 5 2 6,#000 7 3 1 10', $up:'#000 7 3 2 10,#000 5 5 6 2,#000 3 7 10 1',
+  $snd:'#000 2 6 3 4,#000 5 5 1 6,#000 6 4 1 8,#000 7 3 1 10,#000 10 6 1 4,#000 12 4 1 8', $mute:'#000 2 6 3 4,#000 5 5 1 6,#000 6 4 1 8,#000 7 3 1 10,#c00000 10 6 1 1,#c00000 11 7 2 2,#c00000 13 6 1 1,#c00000 10 9 1 1,#c00000 13 9 1 1',
+  $flag:'#000 8 3 1 9,#d00000 4 3 4 5,#000 5 12 7 1,#000 4 13 9 1', $mine:'#000 5 5 6 6,#000 7 2 2 12,#000 2 7 12 2,#000 4 4 1 1,#000 11 4 1 1,#000 4 11 1 1,#000 11 11 1 1,#fff 6 6 2 2',
+  $pencil:'#000 11 2 3 3,#f0c030 9 4 3 3,#f0c030 7 6 3 3,#f0c030 5 8 3 3,#000 3 11 2 2', $brush:'#804020 10 2 3 5,#808080 8 6 4 2,#000 5 8 5 3,#000 3 10 4 3',
+  $fill:'#000 4 5 8 8,#c0c0c0 5 6 6 6,#000 6 2 1 4,#000 9 2 1 4,#000 6 2 4 1,#3050e0 12 7 2 6,#3050e0 11 6 2 2', $eraser:'#000 3 7 10 6,#f0a0a0 4 8 8 4,#fff 4 8 3 4', $line:'#000 3 12 2 2,#000 5 10 2 2,#000 7 8 2 2,#000 9 6 2 2,#000 11 4 2 2',
+  $play:'#000 5 3 2 10,#000 7 4 2 8,#000 9 5 1 6,#000 10 6 1 4,#000 11 7 1 2', $stop:'#000 4 4 8 8', $full:'#000 2 3 5 2,#000 2 3 2 4,#000 9 3 5 2,#000 12 3 2 4,#000 2 11 5 2,#000 2 9 2 4,#000 9 11 5 2,#000 12 9 2 4', $unfull:'#000 5 2 2 4,#000 2 5 5 2,#000 9 2 2 4,#000 9 5 5 2,#000 2 9 5 2,#000 5 9 2 4,#000 9 9 5 2,#000 9 9 2 4', $undo:'#000 3 6 8 2,#000 4 4 2 6,#000 11 7 2 4,#000 7 11 5 2'
+};
+const icon = (n, s = 32) => {
+  const k = G['$' + n] ? '$' + n : n, v = k[0] === '$' ? 16 : 32;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${v} ${v}" aria-hidden="true">${G[k].split(',').map(r => { const [c, x, y, w, h] = r.split(' '); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`; }).join('')}</svg>`;
+};
+
+const WINS = new Map();
+let zTop = 10, active = null, cascade = 0;
+
+/** Opens a window, or focuses it if that id is already open (then .fresh is false).
+ *  Everything an app starts must be stopped in w.onClose; DOM listeners die with the element. */
+function openWin({ id, title, ic, w = 520, h = 380, html = '', dlg = false, resizable = true }) {
+  const old = WINS.get(id);
+  if (old) { old.fresh = false; old.el.classList.remove('mini'); focusWin(old); return old; }
+  const el = document.createElement('section');
+  el.className = 'win' + (dlg ? ' dlg' : ' w-' + id.split(':')[0]);
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title); el.tabIndex = -1; el.style.outline = 0;
+  el.innerHTML = `<div class="tb">${ic ? icon(ic, 16) : ''}<b>${esc(title)}</b>${dlg ? '' : `<button class="btn mn" aria-label="Minimize">${icon('min', 16)}</button><button class="btn mx" aria-label="Maximize">${icon('max', 16)}</button>`}<button class="btn cl" aria-label="Close">${icon('x', 16)}</button></div><div class="wb">${html}</div>${resizable ? '<div class="grip"></div>' : ''}`;
+  desk.append(el);
+  const W = { id, el, body: $('.wb', el), title, ic, dlg, fresh: true, onClose: null, refresh: null };
+  WINS.set(id, W);
+  const dw = desk.clientWidth, dh = desk.clientHeight;
+  w = Math.min(w, dw - (dlg ? 24 : 0)); if (h) h = Math.min(h, dh);
+  el.style.width = w + 'px'; if (h) el.style.height = h + 'px';
+  if (dlg) { el.style.left = (dw - w) / 2 + 'px'; el.style.top = Math.max(0, (dh - el.offsetHeight) / 2.3) + 'px'; }
+  else { const c = cascade++ % 7; el.style.left = Math.max(0, Math.min(dw - w, 210 + c * 34)) + 'px'; el.style.top = Math.max(0, Math.min(dh - h, 20 + c * 24)) + 'px'; }
+
+  el.addEventListener('pointerdown', () => focusWin(W));
+  $('.cl', el).onclick = () => closeWin(id);
+  if (!dlg) {
+    $('.mn', el).onclick = () => { el.classList.add('mini'); if (active === W) active = null; focusTop(); };
+    $('.mx', el).onclick = () => toggleMax(W);
+    $('.tb', el).ondblclick = e => { if (!e.target.closest('button')) toggleMax(W); };
+  }
+  dragify($('.tb', el), (dx, dy, s) => {
+    if (el.classList.contains('max') || (narrow() && !dlg)) return;
+    place(W, s.x + dx, s.y + dy);
+  }, () => ({ x: el.offsetLeft, y: el.offsetTop }));
+  const g = $('.grip', el);
+  if (g) dragify(g, (dx, dy, s) => {
+    el.style.width = Math.max(260, Math.min(desk.clientWidth - el.offsetLeft, s.w + dx)) + 'px';
+    el.style.height = Math.max(160, Math.min(desk.clientHeight - el.offsetTop, s.h + dy)) + 'px';
+  }, () => ({ w: el.offsetWidth, h: el.offsetHeight }));
+  focusWin(W); el.focus({ preventScroll: true });
+  return W;
+}
+function dragify(handle, move, start) {
+  handle.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('button')) return;
+    const s = start(), x = e.clientX, y = e.clientY;
+    handle.setPointerCapture(e.pointerId);
+    const mv = ev => move(ev.clientX - x, ev.clientY - y, s);
+    const up = () => { handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); };
+    handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+  });
+}
+/** Keeps at least 90px of title bar, and all of its height, on screen. */
+function place(W, x, y) {
+  W.el.style.left = Math.max(90 - W.el.offsetWidth, Math.min(desk.clientWidth - 90, x)) + 'px';
+  W.el.style.top = Math.max(0, Math.min(desk.clientHeight - 28, y)) + 'px';
+}
+addEventListener('resize', () => { WINS.forEach(W => !W.el.classList.contains('mini') && place(W, W.el.offsetLeft, W.el.offsetTop)); drawIcons(); });
+function toggleMax(W) {
+  const m = W.el.classList.toggle('max'), b = $('.mx', W.el);
+  b.innerHTML = icon(m ? 'res' : 'max', 16); b.setAttribute('aria-label', m ? 'Restore' : 'Maximize');
+}
+function focusWin(W) {
+  if (active !== W || +W.el.style.zIndex !== zTop) {
+    active = W; W.el.style.zIndex = ++zTop;
+    WINS.forEach(o => o.el.classList.toggle('act', o === W));
+  }
+  drawTasks();
+}
+function focusTop() {
+  const t = [...WINS.values()].filter(w => !w.el.classList.contains('mini')).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
+  if (t) focusWin(t); else { active = null; drawTasks(); }
+}
+function closeWin(id) {
+  const W = WINS.get(id); if (!W) return;
+  WINS.delete(id);
+  W.onClose?.(); W.el.remove();
+  if (active === W) active = null;
+  focusTop();
+}
+const closeAll = () => [...WINS.keys()].forEach(closeWin);
+const refresh = (...ids) => ids.forEach(id => WINS.get(id)?.refresh?.());
+
+function drawTasks() {
+  $('#tasks').innerHTML = [...WINS.values()].filter(w => !w.dlg).map(w => `<button class="btn ${w === active ? 'on' : ''}" data-w="${esc(w.id)}" title="${esc(w.title)}">${icon(w.ic, 16)}<span>${esc(w.title)}</span></button>`).join('');
+}
+$('#tasks').addEventListener('click', e => {
+  const W = WINS.get(e.target.closest('[data-w]')?.dataset.w); if (!W) return;
+  if (W === active) { W.el.classList.add('mini'); active = null; focusTop(); }
+  else { W.el.classList.remove('mini'); focusWin(W); }
+});
+
+/** Message box. Buttons are [label, handler]; returning false keeps it open. */
+let dlgN = 0;
+function dialog({ title, ic = 'info', text, html = '', buttons = [['OK']], sound = 'click', w = 360, id = 'dlg' + ++dlgN, onX }) {
+  const W = openWin({ id, title, ic, w, h: 0, dlg: true, resizable: false,
+    html: `<div class="msg">${icon(ic)}<div style="flex:1;min-width:0">${esc(text)}${html}</div></div><div class="row">${buttons.map(([t], i) => `<button class="btn" data-b="${i}">${esc(t)}</button>`).join('')}</div>` });
+  if (!W.fresh) return W;
+  sfx(sound);
+  $('.row', W.body).onclick = e => { const b = e.target.closest('[data-b]'); if (b && buttons[b.dataset.b][1]?.(W) !== false) closeWin(id); };
+  W.onClose = onX || null;
+  ($('input', W.body) || $('.row .btn', W.body)).focus({ preventScroll: true });
+  return W;
+}
+
+// ---- desktop icons ----
+const SHORTCUTS = [
+  ['pc', () => S.anomaly >= 75 ? 'Our Computer' : 'My Computer', 'computer', () => explorer(ROOT)],
+  ['docs', 'Work Docs', 'folder', () => explorer(DOCS)],
+  ['mail', 'Inbox', 'mail', () => inbox()],
+  ['mines', 'Mines', 'mines', () => mines()],
+  ['paint', 'Paint', 'paint', () => paint()],
+  ['photo', 'Photo Viewer', 'photo', () => photos()],
+  ['cmd', 'CMD', 'cmd', () => cmd()],
+  ['tape', 'Tape Player', 'tape', () => tapes()],
+  ['bin', 'Recycle Bin', () => binItems().length ? 'binfull' : 'bin', () => recycle()],
+  ['readme', 'ReadMe_First.txt', 'help', () => notepad(FILES[0])]
+];
+const val = v => typeof v === 'function' ? v() : v;
+function deskItems() {
+  return SHORTCUTS.map(([id, n, i, open]) => ({ id, name: val(n), ic: val(i), open }))
+    .concat(S.ev.drop ? [{ id: '0317', name: '03_17.txt', ic: 'txt', open: () => notepad(FILES.find(f => f.name === '03_17.txt')) }] : [],
+      S.pics.map(p => ({ id: 'pic' + p.name, name: p.name, ic: 'bmp', open: () => paint({ pic: p.name }) })));
+}
+let selected = '';
+function drawIcons() {
+  const rows = Math.max(1, Math.floor((desk.clientHeight - 8) / 80));
+  $('#icons').innerHTML = deskItems().map((d, i) => {
+    const p = S.icons[d.id] || [8 + Math.floor(i / rows) * 92, 8 + (i % rows) * 80];
+    const x = Math.max(0, Math.min(desk.clientWidth - 84, p[0])), y = Math.max(0, Math.min(desk.clientHeight - 72, p[1]));
+    return `<button class="ico ${d.id === selected ? 'sel' : ''}" data-i="${esc(d.id)}" style="left:${x}px;top:${y}px">${icon(d.ic)}<span>${esc(d.name).replace(/_/g, '_<wbr>')}</span></button>`;
+  }).join('');
+}
+const openIcon = id => deskItems().find(d => d.id === id)?.open();
+{
+  const box = $('#icons'); let moved = false, touch = false;
+  box.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.ico'); if (!b) return;
+    moved = false; touch = e.pointerType !== 'mouse';
+    selected = b.dataset.i; $$('.ico', box).forEach(i => i.classList.toggle('sel', i === b));
+    if (narrow() || e.button) return;
+    const x = e.clientX, y = e.clientY, l = b.offsetLeft, t = b.offsetTop;
+    const mv = ev => {
+      const dx = ev.clientX - x, dy = ev.clientY - y;
+      if (!moved && Math.hypot(dx, dy) < 6) return;
+      moved = true;
+      b.style.left = Math.max(0, Math.min(desk.clientWidth - 84, l + dx)) + 'px'; b.style.top = Math.max(0, Math.min(desk.clientHeight - 72, t + dy)) + 'px';
+    };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (moved) { S.icons[b.dataset.i] = [b.offsetLeft, b.offsetTop]; save(); } };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  // detail 0 = keyboard. Touch and narrow screens launch on one tap.
+  box.addEventListener('click', e => { const b = e.target.closest('.ico'); if (b && !moved && (narrow() || touch || e.detail === 0)) openIcon(b.dataset.i); });
+  box.addEventListener('dblclick', e => { const b = e.target.closest('.ico'); if (b && !moved && !narrow() && !touch) openIcon(b.dataset.i); });
+}
+
+// ---- start menu, context menu, tray ----
+const hideMenus = () => { ['#start', '#ctx', '#vol'].forEach(s => $(s).hidden = true); $('#startb').classList.remove('on'); };
+$('#startb').innerHTML = icon('logo', 16) + 'Start';
+$('#startb').onclick = () => {
+  const m = $('#start'), show = m.hidden; hideMenus(); if (!show) return;
+  m.hidden = false; $('#startb').classList.add('on');
+  m.innerHTML = `<div class="side">Desktop '99</div><div class="list"><div class="who">Logged in: ${S.anomaly >= 70 ? 'M. Dunn' : 'Relief operator'}</div><hr>` +
+    SHORTCUTS.map(([id, n, i]) => `<button data-o="${id}">${icon(val(i), 20)}${esc(val(n))}</button>`).join('') +
+    `<hr><button data-o="notes">${icon('help', 20)}Case Notes</button><button data-o="off">${icon('power', 20)}Shut Down...</button></div>`;
+  $('[data-o]', m).focus();
+};
+$('#start').onclick = e => {
+  const o = e.target.closest('[data-o]')?.dataset.o; if (!o) return;
+  hideMenus();
+  if (o === 'notes') caseNotes(); else if (o === 'off') shutDown(); else openIcon(o);
+};
+desk.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (e.target.closest('.win')) return;
+  hideMenus();
+  const m = $('#ctx');
+  m.innerHTML = [['Refresh', 'r'], ['Arrange Icons', 'a'], 0, ['Open Terminal', 't'], ['Display Properties', 'd']].map(x => x ? `<button data-c="${x[1]}">${x[0]}</button>` : '<hr>').join('');
+  m.hidden = false;
+  m.style.left = Math.min(e.clientX, innerWidth - m.offsetWidth) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - m.offsetHeight) + 'px';
+});
+$('#ctx').onclick = e => {
+  const c = e.target.closest('[data-c]')?.dataset.c; if (!c) return;
+  hideMenus();
+  if (c === 'r') { $('#icons').innerHTML = ''; sfx('disk'); setTimeout(drawIcons, 140); }
+  if (c === 'a') { S.icons = {}; save(); drawIcons(); }
+  if (c === 't') cmd();
+  if (c === 'd') dialog({ title: 'Display Properties', ic: 'computer', text: 'Monitor: 15 inch CRT, U04\nColors: 256\nLast adjusted: 11-19-99 03:17 by MDUNN\n\nThe screen effects can be turned down here or from the taskbar.', buttons: [[CFG.safe ? 'Set CRT to FULL' : 'Set CRT to SAFE', toggleCrt], ['Close']] });
+};
+addEventListener('pointerdown', e => {
+  if (!e.target.closest('.menu,#startb,#volb')) hideMenus();
+  if (!e.target.closest('.ico') && selected) { selected = ''; $$('.ico.sel').forEach(i => i.classList.remove('sel')); }
+}, true);
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') hideMenus();
+  if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input:not([type=range]):not([type=checkbox]),textarea,select')) toggleMute();
+});
+
+function toggleCrt() { CFG.safe = !CFG.safe; applyCfg(); }
+function toggleMute() { CFG.mute = !CFG.mute; applyCfg(); }
+function applyCfg() {
+  document.documentElement.classList.toggle('safe', CFG.safe);
+  $('#crtb').innerHTML = `CRT:&nbsp;${CFG.safe ? 'SAFE' : 'FULL'}`;
+  $('#crtb').setAttribute('aria-label', `CRT effects: ${CFG.safe ? 'safe' : 'full'}. Click to change`);
+  $('#volb').innerHTML = icon(CFG.mute ? 'mute' : 'snd', 16);
+  const m = $('#v-mute'); if (m) m.checked = CFG.mute;
+  store.set(KEY_CFG, CFG); applyVolume();
+}
+$('#crtb').onclick = toggleCrt;
+// ---- full screen ----
+// Browsers only allow it from a tap, so phones enter it from the Switch on button.
+const canFull = () => document.fullscreenEnabled || document.webkitFullscreenEnabled;
+async function goFull() {
+  const r = document.documentElement;
+  try {
+    await (r.requestFullscreen ? r.requestFullscreen({ navigationUI: 'hide' }) : r.webkitRequestFullscreen());
+    await screen.orientation?.lock?.('landscape');
+  } catch { /* refused, or a desktop screen that cannot rotate: carry on as is */ }
+}
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const toggleFull = () => isFull() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : goFull();
+const autoFull = () => { if (canFull() && !isFull() && matchMedia('(pointer:coarse)').matches) goFull(); };
+function drawFull() {
+  $('#fullb').hidden = !canFull();
+  $('#fullb').innerHTML = icon(isFull() ? 'unfull' : 'full', 16);
+  $('#fullb').title = isFull() ? 'Exit full screen' : 'Full screen'; $('#fullb').setAttribute('aria-label', $('#fullb').title);
+}
+$('#fullb').onclick = toggleFull;
+['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, drawFull));
+drawFull();
+$('#vol').innerHTML = `<label for="v-sfx">SFX<input id="v-sfx" type="range" max="100"></label><label for="v-fan">FAN / CRT<input id="v-fan" type="range" max="100"></label><label for="v-mute">MUTE (M)<input id="v-mute" type="checkbox" style="justify-self:start"></label>`;
+$('#v-sfx').value = CFG.sfx; $('#v-fan').value = CFG.fan;
+$('#v-sfx').oninput = e => { CFG.sfx = +e.target.value; applyCfg(); }; $('#v-sfx').onchange = () => sfx('pop');
+$('#v-fan').oninput = e => { CFG.fan = +e.target.value; applyCfg(); };
+$('#v-mute').onchange = toggleMute;
+$('#volb').onclick = () => { const h = $('#vol').hidden; hideMenus(); $('#vol').hidden = !h; };
+$('#clock').onclick = () => dialog({ title: 'Date/Time', ic: 'computer', text: `11-26-99   ${clockText(true)}\n\nTime zone: not set\nLast changed by: MDUNN` });
+// ============================================================================
+// 4. Built-In Apps (Explorer, Notepad, Mail, Mines, Paint, Photo Viewer, Tape Player, CMD, Recycle Bin)
+// ============================================================================
+function openNode(n) {
+  if (n.kind === 'dir') return explorer(n.path);
+  if (n.kind === 'photo') return photos(n.ref);
+  if (n.kind === 'paint') return paint({ doc: n.ref });
+  if (n.kind === 'tape') return tapes(n.ref);
+  if (n.kind === 'mail') return inbox();
+  return notepad(n);
+}
+const KIND_ICON = n => n.path === SEALED && !S.unlocked ? 'sealed' : { dir: 'folder', photo: 'photo', paint: 'bmp', tape: 'tape', mail: 'mail' }[n.kind] || (/\.TXT$/i.test(n.name) ? 'txt' : 'dat');
+/** Rows open on double-click, on one tap for touch and narrow screens, or with Enter. */
+function rowOpen(root, fn) {
+  let touch = false;
+  root.addEventListener('pointerdown', e => {
+    touch = e.pointerType !== 'mouse';
+    const tr = e.target.closest('tr[data-k]'); if (!tr) return;
+    $$('tr.sel', root).forEach(r => r.classList.remove('sel')); tr.classList.add('sel');
+  });
+  root.addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr && (touch || narrow() || e.detail === 0)) fn(tr.dataset.k); });
+  root.addEventListener('dblclick', e => { const tr = e.target.closest('tr[data-k]'); if (tr && !touch && !narrow()) fn(tr.dataset.k); });
+}
+
+// ---- 1. My Computer ----
+function tryUnlock(code) {
+  if (String(code).trim() !== CODE) return false;
+  if (!S.unlocked) {
+    S.unlocked = true;
+    S.anomaly = Math.max(S.anomaly, 86); addAnomaly(0);
+    sfx('disk'); snapClock(12);
+    refresh('explorer');
+  }
+  return true;
+}
+function askCode() {
+  dialog({ id: 'unlock', title: 'Sealed_Archive', ic: 'sealed', w: 340, text: 'This folder is protected. Enter the 4-digit access code.',
+    html: `<input class="sunk" id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Access code" style="width:90px;margin-top:10px;display:block;letter-spacing:4px"><div id="codemsg" role="status" style="min-height:18px;margin-top:6px"></div>`,
+    buttons: [['OK', W => {
+      if (tryUnlock($('#code', W.body).value)) { setTimeout(() => explorer(SEALED)); return; }
+      sfx('error'); $('#codemsg', W.body).textContent = 'The code is not correct.'; $('#code', W.body).select(); return false;
+    }], ['Cancel']] });
+  $('#code').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('[data-b="0"]', WINS.get('unlock').body).click(); } };
+}
+function explorer(path = ROOT) {
+  const w = openWin({ id: 'explorer', title: 'My Computer', ic: 'computer', w: 560, h: 400, html:
+    `<div class="tool"><button class="btn" data-a="back">${icon('back', 16)}Back</button><button class="btn" data-a="up">${icon('up', 16)}Up</button><button class="btn" data-a="hid"></button></div>
+     <div class="tool" style="flex-wrap:nowrap"><span>Address</span><div class="sunk" data-addr style="flex:1;padding:3px 6px;overflow:hidden;text-overflow:ellipsis"></div></div>
+     <div class="sunk scroll" data-list></div><div class="stat"><div data-n></div><div data-sz></div></div>` });
+  const go = (p, push = true) => {
+    if (p === SEALED && !S.unlocked) return askCode();
+    if (push && w.path && w.path !== p) w.hist.push(w.path);
+    w.path = p; w.refresh();
+  };
+  if (w.fresh) {
+    w.hist = [];
+    w.refresh = () => {
+      const items = list(w.path, S.hidden);
+      $('[data-addr]', w.body).textContent = w.path + (w.path === 'C:' ? '\\' : '');
+      $('[data-a="hid"]', w.body).textContent = S.hidden ? 'Hide Hidden Files' : 'Show Hidden Files';
+      $('[data-a="hid"]', w.body).classList.toggle('on', S.hidden);
+      $('[data-a="back"]', w.body).disabled = !w.hist.length; $('[data-a="up"]', w.body).disabled = w.path === 'C:';
+      $('[data-list]', w.body).innerHTML = `<table class="files"><tr><th>Name</th><th class="sz">Size</th><th>Modified</th></tr>${items.map(n => `<tr data-k="${esc(n.path)}" class="${n.hidden ? 'dim' : ''}"><td><button>${icon(KIND_ICON(n), 16)}${esc(n.name)}</button></td><td class="sz">${n.kind === 'dir' ? '' : fsize(n).toLocaleString('en-US')}</td><td>${n.date}</td></tr>`).join('')}</table>`;
+      $('[data-n]', w.body).textContent = `${items.length} object(s)`;
+      const hid = list(w.path, true).length - list(w.path, false).length;
+      $('[data-sz]', w.body).textContent = hid ? `${hid} hidden` : '';
+    };
+    rowOpen($('[data-list]', w.body), k => {
+      const n = list(w.path, true).find(x => x.path === k); if (!n) return;
+      n.kind === 'dir' ? go(k) : openNode(n);
+    });
+    $('.tool', w.body).onclick = e => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'back' && w.hist.length) go(w.hist.pop(), false);
+      if (a === 'up' && w.path !== 'C:') go(w.path.slice(0, w.path.lastIndexOf('\\')));
+      if (a === 'hid') { S.hidden = !S.hidden; save(); w.refresh(); }
+    };
+  }
+  go(path);
+  if (!w.path) go(ROOT);
+}
+
+// ---- 2. Notepad ----
+function notepad(f) {
+  if (f.mine) return myNotes();
+  const w = openWin({ id: 'np:' + f.path, title: f.name + ' - Notepad', ic: KIND_ICON({ ...f, kind: 'txt' }), w: 540, h: 420, html:
+    `<div class="tool"><button class="btn" data-a="mine">My Notes</button>${f.notesBtn ? '<button class="btn" data-a="case">Case Notes</button>' : ''}</div><div class="sunk scroll" tabindex="0" aria-label="${esc(f.name)}"><pre class="doc"></pre></div><div class="stat"><div>Read-only</div><div>${f.date}</div></div>` });
+  if (!w.fresh) return;
+  $('pre', w.body).textContent = readFile(f);
+  $('.tool', w.body).onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'mine') myNotes(); if (a === 'case') caseNotes(); };
+}
+F(DOCS, 'MY_NOTES.TXT', '11-26-99 02:58', '', { pts: 0, size: 0, mine: true });
+function myNotes() {
+  const w = openWin({ id: 'mynotes', title: 'MY_NOTES.TXT - Notepad', ic: 'txt', w: 420, h: 340, html:
+    `<div class="tool"><button class="btn" data-a="save">Save</button></div><textarea class="sunk doc" style="flex:1" aria-label="My notes" spellcheck="false" placeholder="Write down numbers, times, anything odd."></textarea><div class="stat"><div role="status"></div></div>` });
+  if (!w.fresh) return;
+  const t = $('textarea', w.body), st = $('[role=status]', w.body);
+  t.value = S.notes; st.textContent = 'MY_NOTES.TXT';
+  t.oninput = () => st.textContent = 'Not saved yet';
+  const keep = () => { S.notes = t.value; return saveNow(); };
+  $('[data-a=save]', w.body).onclick = () => { st.textContent = keep() ? `Saved ${clockText()}` : 'This browser is blocking storage. Notes will be lost when the page closes.'; sfx('disk'); };
+  w.onClose = keep;                       // closing never loses what was typed
+}
+
+// ---- 3. Inbox ----
+const REPORT_TEXT = `Arthur,
+
+Summary of Unit 04 log for the night of 11-19-87, as recorded on the dictation line. Record 03_17.dat attached.
+
+The bay was not empty. Please confirm receipt.`;
+function inbox() {
+  const w = openWin({ id: 'mail', title: 'Inbox - Unit 04', ic: 'mail', w: 700, h: 520, html:
+    `<div class="tool"><button class="btn" data-a="new">New</button><button class="btn" data-a="reply">Reply</button></div>
+     <div class="mail"><div class="sunk fold"></div><div class="sunk scroll" data-list></div><div class="sunk scroll" data-read tabindex="0" aria-label="Message"></div></div>` });
+  if (!w.fresh) return;
+  w.box = 'inbox'; w.cur = null;
+  const pane = $('[data-read]', w.body);
+  const all = () => S.auto.map((m, i) => ({ id: 'a' + i, box: 'inbox', to: WHO.R, ...m })).concat(S.sent.map((m, i) => ({ id: 's' + i, box: 'sent', from: WHO.R, ...m })), MAIL).filter(m => !m.when || m.when(S));
+  const boxed = b => all().filter(m => m.box === b).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  w.refresh = () => {
+    $('.fold', w.body).innerHTML = [['inbox', 'Inbox'], ['sent', 'Sent'], ['draft', 'Drafts']].map(([k, n]) => {
+      const u = boxed(k).filter(m => k !== 'sent' && !S.mail[m.id]).length;
+      return `<button data-f="${k}" class="${w.box === k ? 'on' : ''}">${icon(k === 'inbox' ? 'mail' : 'folder', 16)}${n}${u ? ` (${u})` : ''}</button>`;
+    }).join('');
+    const sent = w.box !== 'inbox';
+    $('[data-list]', w.body).innerHTML = `<table class="files"><tr><th>Subject</th><th>${sent ? 'To' : 'From'}</th><th class="sz">Date</th></tr>${boxed(w.box).map(m => `<tr data-k="${m.id}" class="${S.mail[m.id] ? '' : 'new'} ${m.id === w.cur ? 'sel' : ''}"><td><button>${esc(m.subj)}</button></td><td>${esc(sent ? m.to : m.from)}</td><td class="sz">${m.date}</td></tr>`).join('')}</table>`;
+    $('[data-a=reply]', w.body).disabled = !w.cur;
+  };
+  const show = id => {
+    const m = all().find(x => x.id === id); if (!m) return;
+    w.cur = id;
+    if (!S.mail[id]) { S.mail[id] = 1; addAnomaly(m.box === 'draft' ? 2 : 1); }
+    pane.innerHTML = `<div class="doc"><div class="head"><b>${esc(m.subj)}</b><br>From: ${esc(m.from)}<br>To: ${esc(m.to)}${m.cc ? `<br>Cc: ${esc(m.cc)}` : ''}<br>${m.date}</div><pre>${esc(m.body)}</pre>${m.report ? '<p><button class="btn" data-a="use">Open this draft</button></p>' : ''}</div>`;
+    pane.scrollTop = 0; w.refresh();
+  };
+  const compose = c => {
+    S.compose = c; w.cur = null; save(); w.refresh();
+    pane.innerHTML = `<form class="compose"><label for="c-to">To</label><select id="c-to" class="sunk">${['A', 'C', 'I', 'M'].map(k => `<option value="${k}" ${c.to === k ? 'selected' : ''}>${WHO[k]}</option>`).join('')}</select><label for="c-su">Subject</label><input id="c-su" class="sunk" value="${esc(c.subj)}" maxlength="90"><textarea id="c-bo" class="sunk" aria-label="Message text">${esc(c.body)}</textarea><div class="tool"><button class="btn" type="submit">Send</button><button class="btn" type="button" data-a="drop">Discard</button>${S.clues.sealed ? `<label><input type="checkbox" id="c-at" ${c.at ? 'checked' : ''}>Attach 03_17.dat</label>` : c.report ? '<span>03_17.dat cannot be attached. The folder is sealed.</span>' : ''}</div></form>`;
+    const form = $('form', pane), read = () => ({ to: $('#c-to').value, subj: $('#c-su').value, body: $('#c-bo').value, at: !!$('#c-at')?.checked, report: c.report });
+    form.oninput = () => { S.compose = read(); save(); };
+    form.onsubmit = e => {
+      e.preventDefault();
+      const m = read(); S.compose = null;
+      if (!m.at) delete m.at;
+      S.sent.push({ to: WHO[m.to], subj: m.subj || '(no subject)', body: m.body + (m.at ? '\n\n[attached: 03_17.dat]' : ''), date: '11-26-99 ' + clockText() });
+      S.mail['s' + (S.sent.length - 1)] = 1; save(); sfx('mail');
+      if (m.to === 'A' && m.at) return endingA();
+      pane.innerHTML = '<div class="doc" role="status">Message sent. A copy has been sent to APELL.</div>'; w.refresh();
+      setTimeout(() => autoReply(m), 5000);
+    };
+  };
+  w.compose = compose;
+  $('.fold', w.body).onclick = e => { const f = e.target.closest('[data-f]')?.dataset.f; if (f) { w.box = f; w.cur = null; pane.innerHTML = ''; w.refresh(); } };
+  $('[data-list]', w.body).addEventListener('click', e => { const k = e.target.closest('tr[data-k]')?.dataset.k; if (k) show(k); });
+  $('.tool', w.body).onclick = e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'new') compose({ to: 'C', subj: '', body: '' });
+    if (a === 'reply') {
+      const m = all().find(x => x.id === w.cur); if (!m) return;
+      const to = 'ACIM'.split('').find(k => WHO[k] === m.from) || 'A', rep = to === 'A' && !!S.clues.sealed;
+      compose({ to, subj: (rep ? 'REPORT: ' : '') + (/^re:/i.test(m.subj) ? '' : 'Re: ') + m.subj, body: rep ? REPORT_TEXT : '', at: rep, report: rep });
+    }
+  };
+  pane.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'use') compose({ to: 'A', subj: 'REPORT: Unit 04 log summary', body: REPORT_TEXT, at: !!S.clues.sealed, report: true });
+    if (a === 'drop') { S.compose = null; save(); pane.innerHTML = ''; }
+  });
+  w.refresh();
+  if (S.compose) compose(S.compose);
+}
+function autoReply(m) {
+  const r = {
+    A: ['Arthur Pell', 'I am away until Monday. If you are writing about Unit 04, please check that you have the right unit.'],
+    C: ['Claire Osei', 'I am out for the holiday and back on Monday the 29th. There is a note for nights in Drafts.'],
+    I: ['IT-Unit04', 'Your ticket has been logged. There are 4 tickets ahead of yours. All 4 are from U04-WS1.'],
+    M: ['Marcus Dunn', 'Delivered 03:17.\nRead 03:17.']
+  }[m.to];
+  S.auto.push({ from: r[0], subj: 'Re: ' + (m.subj || '(no subject)'), body: r[1], date: '11-26-99 ' + clockText() });
+  save(); sfx('mail'); refresh('mail');
+}
+
+// ---- 4. Mines ----
+const cellName = i => 'ABCDEFGHI'[i % 9] + (Math.floor(i / 9) + 1);
+const cellIdx = n => 'ABCDEFGHI'.indexOf(n[0]) + (n[1] - 1) * 9;
+const around = i => { const x = i % 9, y = Math.floor(i / 9), o = []; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const a = x + dx, b = y + dy; if ((dx || dy) && a >= 0 && a < 9 && b >= 0 && b < 9) o.push(b * 9 + a); } return o; };
+const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
+addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+function face(mood, ex = 0, ey = 0) {
+  const eye = x => mood === 'dead' ? `<path d="M${x} 9h1v1h1v1h1v1h-1v-1h-1v-1h-1zM${x + 2} 9h1v1h-3v1h-1" fill="#000"/>` : `<rect x="${x}" y="8" width="5" height="5" fill="#fff"/><rect x="${x + 1.5 + ex * 1.5}" y="${9.5 + ey * 1.5}" width="2" height="2" fill="#000"/>`;
+  const mouth = { ok: '<path d="M8 16h1v1h1v1h6v-1h1v-1h1v2h-1v1h-1v1h-6v-1h-1v-1h-1z"/>', oh: '<path d="M11 16h4v4h-4z"/>', dead: '<path d="M8 20h1v-1h1v-1h6v1h1v1h1v-2h-1v-1h-1v-1h-6v1h-1v1h-1z"/>', win: '<path d="M7 15h12v2h-1v2h-2v1h-6v-1h-2v-2h-1z"/>' }[mood];
+  return `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 1h10v1h3v2h2v2h1v3h1v8h-1v3h-1v2h-2v2h-3v1h-10v-1h-3v-2h-2v-2h-1v-3h-1v-8h1v-3h1v-2h2v-2h3z" fill="#000"/><path d="M8 2h10v1h2v2h2v2h1v3h1v6h-1v3h-1v2h-2v2h-2v1h-10v-1h-2v-2h-2v-2h-1v-3h-1v-6h1v-3h1v-2h2v-2h2z" fill="#ffd800"/>${eye(6)}${eye(15)}${mouth}</svg>`;
+}
+const NCOL = ['', '#0000ff', '#007000', '#e00000', '#000080', '#800000', '#007070', '#000', '#606060'];
+function mines() {
+  const w = openWin({ id: 'mines', title: 'Mines', ic: 'mines', w: 300, h: 420, resizable: false, html:
+    `<div class="tool"><button class="btn" data-a="new">New game</button><button class="btn" data-a="load">Load SAVE</button></div>
+     <div class="minebox"><div class="mhead sunk" style="background:var(--face)"><span class="led" data-m></span><button class="btn" data-a="new" aria-label="New game" data-face></button><span class="led" data-t></span></div><div class="mgrid"></div></div>
+     <div class="stat"><div data-s role="status" style="white-space:normal;min-height:52px"></div></div>` });
+  if (!w.fresh) return;
+  const grid = $('.mgrid', w.body), say = t => $('[data-s]', w.body).textContent = t, led = (s, n) => $(s, w.body).textContent = String(Math.max(-99, Math.min(999, n))).padStart(3, '0');
+  let g, tick = 0, mood = 'ok', lastFace = '';
+  grid.innerHTML = '<i></i>' + [...'ABCDEFGHI'].map(c => `<i>${c}</i>`).join('') + Array.from({ length: 81 }, (_, i) => (i % 9 ? '' : `<i>${i / 9 + 1}</i>`) + `<button data-c="${i}"></button>`).join('');
+  const cells = $$('[data-c]', grid);
+  const stop = () => { clearInterval(tick); tick = 0; };
+  const run = () => { if (!tick) tick = setInterval(() => led('[data-t]', ++g.t), 1000); };
+  const paintCell = i => {
+    const b = cells[i], open = g.open[i], show = g.over && g.mine[i];
+    b.className = open || (show && !g.won) ? 'o' + (g.hit === i ? ' x' : '') : '';
+    b.style.color = ''; b.textContent = '';
+    if (show && !g.won && !g.flag[i]) b.innerHTML = icon('mine', 16);
+    else if (g.flag[i]) { b.innerHTML = icon('flag', 16); if (g.over && !g.mine[i]) b.classList.add('x'); }
+    else if (open && g.n[i]) { b.textContent = g.n[i]; b.style.color = NCOL[g.n[i]]; }
+    b.setAttribute('aria-label', cellName(i) + (g.flag[i] ? ', flag' : open ? `, ${g.n[i] || 'clear'}` : ', covered'));
+  };
+  const draw = () => { cells.forEach((_, i) => paintCell(i)); led('[data-m]', 10 - g.flag.filter(Boolean).length); led('[data-t]', g.t); };
+  const lay = list => { list.forEach(i => g.mine[i] = true); g.n = g.mine.map((m, i) => m ? 0 : around(i).filter(j => g.mine[j]).length); g.laid = true; };
+  const start = saved => {
+    stop(); mood = 'ok';
+    const a = v => Array(81).fill(v);
+    g = { mine: a(false), n: a(0), open: a(false), flag: a(false), t: 0, over: false, won: false, laid: false, saved, hit: -1 };
+    if (saved) { lay(SAVE_MINES.map(cellIdx)); flood(0); say('SAVE, player MDUNN. Flag all ten mines.'); }
+    else say('Left-click opens, right-click flags. On a touch screen, hold to flag.');
+    draw();
+  };
+  const flood = i => { const q = [i]; while (q.length) { const c = q.pop(); if (g.open[c] || g.flag[c]) continue; g.open[c] = true; if (!g.n[c] && !g.mine[c]) q.push(...around(c)); } };
+  const finish = won => {
+    g.over = true; g.won = won; stop(); mood = won ? 'win' : 'dead';
+    if (won) g.mine.forEach((m, i) => g.flag[i] = m);
+    sfx(won ? 'win' : 'lose');
+    if (g.saved && won) { say('Board complete. Leave the flags up and read them.'); clue('mines'); }
+    else say(won ? `Cleared in ${g.t} s. The record is 41 s, M DUNN.` : g.saved ? 'Load SAVE to set the board up again.' : 'That was a mine. Press the face for a new board.');
+    draw();
+  };
+  const checkWin = () => {
+    if (g.open.every((o, i) => o || g.mine[i]) || (g.saved && g.mine.every((m, i) => m === g.flag[i]))) finish(true);
+  };
+  const dig = i => {
+    if (g.over || g.flag[i]) return;
+    if (!g.laid) { const safe = new Set([i, ...around(i)]), pool = [...Array(81).keys()].filter(j => !safe.has(j)); lay(Array.from({ length: 10 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0])); }
+    run();
+    let targets = [i];
+    if (g.open[i]) { const a = around(i); if (!g.n[i] || a.filter(j => g.flag[j]).length !== g.n[i]) return; targets = a.filter(j => !g.flag[j] && !g.open[j]); }   // chord
+    const boom = targets.find(j => g.mine[j]);
+    if (boom !== undefined) { g.hit = boom; return finish(false); }
+    targets.forEach(flood); sfx('pop'); draw();
+    if (!g.saved && S.anomaly >= 20 && [0, 8, 72, 80].includes(i) && !g.over) say(`Corner clear. SAVE slot 1, MDUNN, is on this disk: ${SAVE_MINES.join(' ')}`);
+    checkWin();
+  };
+  const flag = i => { if (g.over || g.open[i]) return; g.flag[i] = !g.flag[i]; run(); sfx('tick'); draw(); checkWin(); };
+  let hold = 0, held = false, touch = false;
+  grid.addEventListener('pointerdown', e => {
+    const i = e.target.closest('[data-c]')?.dataset.c; if (i === undefined || g.over) return;
+    touch = e.pointerType !== 'mouse'; held = false;
+    if (!e.button) mood = 'oh';
+    if (touch) { clearTimeout(hold); hold = setTimeout(() => { held = true; flag(+i); navigator.vibrate?.(15); }, 380); }
+  });
+  const rel = () => { clearTimeout(hold); if (mood === 'oh') mood = 'ok'; };
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => grid.addEventListener(t, rel));
+  grid.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b && !held) dig(+b.dataset.c); held = false; });
+  grid.addEventListener('contextmenu', e => { e.preventDefault(); const b = e.target.closest('[data-c]'); if (b && !touch) flag(+b.dataset.c); });
+  grid.addEventListener('keydown', e => {
+    const b = e.target.closest('[data-c]'); if (!b) return; const i = +b.dataset.c;
+    const d = { ArrowLeft: i % 9 ? -1 : 0, ArrowRight: i % 9 < 8 ? 1 : 0, ArrowUp: i > 8 ? -9 : 0, ArrowDown: i < 72 ? 9 : 0 }[e.key];
+    if (d !== undefined) { e.preventDefault(); cells[i + d].focus(); } else if (e.key.toLowerCase() === 'f') flag(i);
+  });
+  w.body.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'new') start(false); if (a === 'load') start(true); });
+  // The face: rare glances early, full attention from Act III.
+  let glance = 0;
+  const eyes = setInterval(() => {
+    if (document.hidden) return;
+    const f = $('[data-face]', w.body), r = f.getBoundingClientRect();
+    if (S.anomaly >= 15 && S.anomaly < 56 && Math.random() < .012) glance = 12;
+    let ex = 0, ey = 0;
+    if (S.anomaly >= 56 || glance-- > 0) { const dx = pointer.x - r.x - 16, dy = pointer.y - r.y - 16, l = Math.hypot(dx, dy) || 1; ex = Math.round(dx / l); ey = Math.round(dy / l); }
+    const h = face(mood, ex, ey);
+    if (h !== lastFace) f.innerHTML = lastFace = h;
+  }, 120);
+  w.onClose = () => { stop(); clearInterval(eyes); clearTimeout(hold); };
+  start(false); $('[data-face]', w.body).innerHTML = lastFace = face('ok');
+}
+
+// ---- 5. Paint ----
+const PAL = ['#000000','#808080','#800000','#808000','#008000','#008080','#000080','#800080','#ffffff','#c0c0c0','#ff0000','#ffff00','#00ff00','#00ffff','#0000ff','#ff00ff'];
+function paint(what = {}) {
+  const w = openWin({ id: 'paint', title: 'Paint', ic: 'paint', w: 740, h: 540, html:
+    `<div class="tool"><button class="btn" data-a="new">New</button><button class="btn" data-a="plan">Open floorplan_u04.bmp</button><button class="btn" data-a="save">Save to Desktop</button><button class="btn" data-a="undo">${icon('undo', 16)}Undo</button></div>
+     <div class="paint"><div class="ptools">${[['pencil', 'Pencil'], ['brush', 'Brush'], ['fill', 'Fill Bucket'], ['eraser', 'Eraser'], ['line', 'Line']].map(([t, n]) => `<button class="btn" data-t="${t}" title="${n}" aria-label="${n}">${icon(t, 16)}</button>`).join('')}</div><div class="pcan sunk"><canvas width="320" height="200" aria-label="Picture"></canvas></div></div>
+     <div class="tool"><div class="pal">${PAL.map(c => `<button data-p="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div><label style="flex:1 1 170px">View brightness<input type="range" min="-100" max="100" value="0" data-br aria-label="View brightness"></label><label><input type="checkbox" data-inv>Invert</label></div>
+     <div class="stat"><div data-s role="status"></div></div>` });
+  if (w.fresh) {
+    const cv = $('canvas', w.body), vx = cv.getContext('2d'), m = document.createElement('canvas');
+    m.width = 320; m.height = 200;
+    const x = m.getContext('2d', { willReadFrequently: true }), say = t => $('[data-s]', w.body).textContent = t;
+    let tool = 'pencil', col = '#000000', undo = [], doc = 'draft', name = 'untitled';
+    const pushUndo = () => { undo.push(x.getImageData(0, 0, 320, 200)); if (undo.length > 12) undo.shift(); };
+    const br = $('[data-br]', w.body), inv = $('[data-inv]', w.body);
+    const view = () => {
+      const im = x.getImageData(0, 0, 320, 200);
+      if (+br.value || inv.checked) paintFilter(im.data, +br.value, inv.checked);
+      vx.putImageData(im, 0, 0);
+    };
+    const found = () => { if (doc === 'plan') { clue('plan'); say('There is a second set of lines on this drawing.'); } };
+    const keep = () => { if (doc === 'draft') { S.draft = m.toDataURL(); save(); } };
+    const blank = () => { x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200); };
+    const fromURL = u => { const im = new Image(), d = doc; im.onload = () => { if (doc !== d) return; x.drawImage(im, 0, 0); view(); }; im.src = u; };
+    w.load = ({ doc: d = 'draft', pic } = {}) => {
+      undo = []; doc = pic ? 'pic:' + pic : d; blank(); br.value = 0; inv.checked = false;
+      name = pic || { plan: 'floorplan_u04.bmp', chair: 'claires_chair.bmp' }[d] || 'untitled';
+      if (d === 'plan') { drawPlan(x); if (!S.read.plan) { S.read.plan = 1; addAnomaly(2); } }
+      else if (d === 'chair') drawChair(x);
+      else if (pic) { const p = S.pics.find(p => p.name === pic); if (p) fromURL(p.url); }
+      else if (S.draft) fromURL(S.draft);
+      $('.tb b', w.el).textContent = w.title = name + ' - Paint'; drawTasks();
+      say(d === 'plan' ? 'Unit 04, as measured. M.D.' : d === 'chair' ? 'Upside down, as found. M.D.' : 'Ready');
+      if (S.anomaly >= 56) setTimeout(() => { if (WINS.get('paint') === w) { stroke(214, 120, 226, 131, 1, '#000000'); view(); } }, 60);   // not the player's line
+      view();
+    };
+    const dot = (px, py, s, c) => { x.fillStyle = c; x.fillRect(px - (s >> 1), py - (s >> 1), s, s); };
+    const stroke = (x0, y0, x1, y1, s, c) => { const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let er = dx + dy; for (;;) { dot(x0, y0, s, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * er; if (e2 >= dy) { er += dy; x0 += sx; } if (e2 <= dx) { er += dx; y0 += sy; } } };
+    const at = e => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.x) / r.width * 320), Math.floor((e.clientY - r.y) / r.height * 200)]; };
+    let last = null, base = null, origin = null;
+    const SZ = { pencil: 1, brush: 5, eraser: 11, line: 1 };
+    cv.addEventListener('pointerdown', e => {
+      if (e.button) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
+      const p = at(e); pushUndo();
+      if (tool === 'fill') { floodFill(x, p[0], p[1], col); sfx('dab'); view(); keep(); if (doc === 'plan' && col !== '#ffffff') { if (x.getImageData(216, 50, 1, 1).data[0] < 250 || x.getImageData(216, 50, 1, 1).data[1] < 250) found(); else say('The bucket went around some lines. Try inside the walls.'); } return; }
+      last = origin = p; base = undo[undo.length - 1];
+      stroke(...p, ...p, SZ[tool], tool === 'eraser' ? '#ffffff' : col); sfx('dab'); view();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!last) return; const p = at(e);
+      if (tool === 'line') { x.putImageData(base, 0, 0); stroke(...origin, ...p, 1, col); } else stroke(...last, ...p, SZ[tool], tool === 'eraser' ? '#ffffff' : col);
+      last = p; view();
+    });
+    const end = () => { if (last) { last = null; keep(); } };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    const marks = () => { $$('[data-t]', w.body).forEach(b => b.classList.toggle('on', b.dataset.t === tool)); $$('[data-p]', w.body).forEach(b => b.classList.toggle('on', b.dataset.p === col)); };
+    br.oninput = () => { view(); if (Math.abs(+br.value) >= 40) found(); };
+    inv.onchange = () => { view(); if (inv.checked) found(); };
+    w.body.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
+      if (b.dataset.t) { tool = b.dataset.t; say(b.title); marks(); }
+      if (b.dataset.p) { col = b.dataset.p; marks(); }
+      if (a === 'undo' && undo.length) { x.putImageData(undo.pop(), 0, 0); view(); keep(); }
+      if (a === 'new') { if (doc === 'draft') pushUndo(); S.draft = ''; const u = undo; w.load({}); undo = u; }
+      if (a === 'plan') w.load({ doc: 'plan' });
+      if (a === 'save') {
+        const over = doc.startsWith('pic:') && S.pics.find(p => p.name === name);
+        if (over) over.url = m.toDataURL();
+        else { if (S.pics.length >= 6) return say('The desktop has room for 6 pictures. Open one of them and save over it.'); let i = 1; while (S.pics.some(p => p.name === `picture${i}.bmp`)) i++; S.pics.push({ name: name = `picture${i}.bmp`, url: m.toDataURL() }); doc = 'pic:' + name; $('.tb b', w.el).textContent = w.title = name + ' - Paint'; }
+        const ok = saveNow(); drawIcons(); drawTasks(); sfx('disk'); say(ok ? `Saved ${name} to the desktop.` : 'This browser is blocking storage. The picture lasts until the page closes.');
+      }
+    });
+    marks();
+    w.load(what);
+  } else if (what.doc || what.pic) w.load(what);
+}
+/** Bucket fill: exact colour match, so ink that differs by a few levels survives it. */
+function floodFill(x, px, py, hex) {
+  const im = x.getImageData(0, 0, 320, 200), d = new Uint32Array(im.data.buffer), n = parseInt(hex.slice(1), 16);
+  const to = (0xff000000 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0, from = d[py * 320 + px];
+  if (from === undefined || from === to) return;
+  const q = [py * 320 + px];
+  while (q.length) { const i = q.pop(); if (d[i] !== from) continue; d[i] = to; const c = i % 320; if (c) q.push(i - 1); if (c < 319) q.push(i + 1); if (i >= 320) q.push(i - 320); if (i < 63680) q.push(i + 320); }
+  x.putImageData(im, 0, 0);
+}
+/** View filter. Stretches the last few levels below white, where the plan's ink sits. */
+function paintFilter(d, b, inv) {
+  const g = Math.max(1 + Math.abs(b) * .6, inv ? 40 : 1);
+  for (let i = 0; i < d.length; i++) if (i % 4 < 3) { const v = Math.max(0, 255 - (255 - d[i]) * g); d[i] = inv ? 255 - v : v; }
+}
+
+// ---- 6. Photo Viewer ----
+function photos(ref) {
+  const pics = FILES.filter(f => f.kind === 'photo');
+  const w = openWin({ id: 'photo', title: 'Photo Viewer', ic: 'photo', w: 520, h: 500, html:
+    `<div class="tool"><button class="btn" data-a="-1">Previous</button><button class="btn" data-a="1">Next</button><b data-n style="padding-left:6px"></b></div><div class="photo sunk"><canvas width="240" height="180"></canvas></div>
+     <div class="sl"><label for="p-br">Brightness</label><input id="p-br" type="range" min="-50" max="100"><span data-bv style="min-width:26px"></span><label for="p-co">Contrast</label><input id="p-co" type="range" min="-50" max="100"></div>
+     <div class="tool"><label><input type="checkbox" id="p-in">Invert</label><button class="btn" data-a="0">Reset</button></div><div class="stat"><div data-s></div></div>` });
+  if (w.fresh) {
+    const cv = $('canvas', w.body), x = cv.getContext('2d'), br = $('#p-br'), co = $('#p-co'), inv = $('#p-in');
+    w.i = 0;
+    const view = () => {
+      const f = pics[w.i], im = new ImageData(new Uint8ClampedArray(photoData(f.ref).data), 240, 180);
+      photoFilter(im.data, +br.value, +co.value, inv.checked); x.putImageData(im, 0, 0);
+      $('[data-n]', w.body).textContent = `${f.name}  (${w.i + 1} of ${pics.length})`; $('[data-bv]', w.body).textContent = br.value;
+      $('[data-s]', w.body).textContent = `240 x 180, taken ${f.date}`;
+      cv.setAttribute('aria-label', PHOTO_ALT[f.ref][+br.value >= 35 || inv.checked ? 1 : 0]); cv.setAttribute('role', 'img');
+      if (+br.value >= 35 || inv.checked) {
+        if (f.ref === 'stair') clue('photo');
+        else if (!S.read['ph:' + f.ref]) { S.read['ph:' + f.ref] = 1; addAnomaly(2); }
+      }
+    };
+    const reset = () => { br.value = co.value = 0; inv.checked = false; };
+    w.show = r => { if (r) w.i = pics.findIndex(f => f.ref === r); reset(); view(); };
+    br.oninput = co.oninput = inv.onchange = view;
+    w.body.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === undefined) return; w.i = (w.i + +a + pics.length) % pics.length; if (a === '0') reset(); view(); });
+    w.show(ref);
+  } else if (ref) w.show(ref);
+}
+/** Brightness is gain, like a real monitor knob, so near-black detail separates.
+ *  Invert stretches the shadows first for the same reason. */
+function photoFilter(d, b, c, inv) {
+  let g = b >= 0 ? 1 + b / 100 * 11 : 1 + b / 100; if (inv) g = Math.max(g, 14);
+  const k = c >= 0 ? 1 + c / 100 * 1.5 : 1 + c / 100;
+  for (let i = 0; i < d.length; i++) if (i % 4 < 3) { let v = Math.min(255, d[i] * g); if (inv) v = 255 - v; d[i] = c ? (v - 128) * k + 128 : v; }
+}
+
+// ---- 7. Tape Player ----
+function tapes(ref) {
+  const reel = '<svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="26" fill="#111"/><circle cx="27" cy="27" r="18" fill="#5a3a22"/><circle cx="27" cy="27" r="9" fill="#eee"/><path d="M26 18h3v6h-3zM18 30l5-3 1 3-5 3zM36 30l-5-3-1 3 5 3z" fill="#222"/></svg>';
+  const w = openWin({ id: 'tape', title: 'Tape Player', ic: 'tape', w: 460, h: 480, html:
+    `<div class="tool">${TAPES.map((t, i) => `<button class="btn" data-k="${i}">${t.name}</button>`).join('')}</div>
+     <div class="cass"><div class="lab"></div><div class="reels">${reel}${reel}</div><canvas width="420" height="44" aria-hidden="true"></canvas></div>
+     <div class="tool"><button class="btn" data-a="play">${icon('play', 16)}Play</button><button class="btn" data-a="stop">${icon('stop', 16)}Stop</button><span data-t style="margin-left:auto;font-family:var(--mono)"></span></div>
+     <div class="sunk scroll" tabindex="0" aria-label="Transcript"><pre class="doc" aria-live="polite"></pre></div>` });
+  if (w.fresh) {
+    const cv = $('canvas', w.body), x = cv.getContext('2d'), pre = $('pre', w.body);
+    let raf = 0, t0 = 0, shown = 0, playing = false;
+    w.i = 0;
+    const lines = () => { const t = TAPES[w.i]; return t.late && S.anomaly >= 56 ? [...t.lines.slice(0, -1), t.late] : t.lines; };
+    const clock = s => { $('[data-t]', w.body).textContent = `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')} / 0:${TAPES[w.i].len}`; };
+    const idle = () => { x.fillStyle = '#0c100c'; x.fillRect(0, 0, 420, 44); x.fillStyle = '#3f9a5a'; for (let i = 0; i < 60; i++) x.fillRect(i * 7, 21, 5, 2); };
+    const halt = soft => { cancelAnimationFrame(raf); raf = 0; playing = false; tapeStop(soft); $$('.reels svg', w.body).forEach(s => s.classList.remove('spin')); $('[data-a=play]', w.body).classList.remove('on'); idle(); };
+    const frame = () => {
+      const T = TAPES[w.i]; let s = (performance.now() - t0) / 1000;
+      if (s >= T.len) {
+        if (!T.loop) { halt(false); clock(T.len); sfx('tick'); return; }
+        t0 = performance.now(); s = 0; shown = 0; pre.textContent += '\n'; tapeStart(T);
+      }
+      clock(s);
+      const L = lines();
+      while (shown < L.length && s >= L[shown][0]) {
+        const box = pre.parentNode; pre.textContent += L[shown][1] + '\n'; shown++; box.scrollTop = box.scrollHeight;
+        if (pre.textContent.length > 4000) pre.textContent = pre.textContent.slice(-2000);
+      }
+      if (T.clue && s >= T.clue) clue('tape');
+      const v = tapeWave();
+      x.fillStyle = '#0c100c'; x.fillRect(0, 0, 420, 44); x.fillStyle = '#6fe08a';
+      for (let i = 0; i < 60; i++) { const h = Math.max(2, Math.min(42, v[i] * 95)); x.fillRect(i * 7, 22 - h / 2, 5, h); }
+      raf = requestAnimationFrame(frame);
+    };
+    w.play = () => {
+      halt(false); pre.textContent = ''; shown = 0; playing = true; t0 = performance.now(); sfx('tick'); tapeStart(TAPES[w.i]);
+      $$('.reels svg', w.body).forEach(s => s.classList.add('spin')); $('[data-a=play]', w.body).classList.add('on');
+      if (!S.read['tape' + w.i]) { S.read['tape' + w.i] = 1; addAnomaly(2); }
+      frame();
+    };
+    w.pick = i => { halt(playing); w.i = i; pre.textContent = 'Press Play. The transcript follows the tape.'; $('.lab', w.body).textContent = TAPES[i].label; $$('[data-k]', w.body).forEach((b, k) => b.classList.toggle('on', k === i)); clock(0); };
+    w.body.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) w.pick(+b.dataset.k); if (b.dataset.a === 'play') w.play(); if (b.dataset.a === 'stop' && playing) { halt(true); } });
+    w.onClose = () => halt(false);
+    w.pick(ref || 0);
+  } else if (ref !== undefined) w.pick(ref);
+}
+
+// ---- 8. CMD ----
+const unmorse = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
+function decode(s) {
+  s = s.trim();
+  if (/^[.\-\/\s]+$/.test(s)) return s.split(/\s*\/\s*/).map(wd => wd.split(/\s+/).map(c => unmorse[c] || '?').join('')).join(' ');
+  const h = s.replace(/0x|[\s,]/gi, '');
+  if (h && h.length % 2 === 0 && /^[0-9a-f]+$/i.test(h)) return h.match(/../g).map(b => String.fromCharCode(parseInt(b, 16))).join('').replace(/[^\x20-\x7e]/g, '.');
+  return null;
+}
+/** Resolves a DOS path against cwd without ever leaving C:. Case-insensitive. */
+function resolvePath(cwd, a) {
+  a = a.replace(/^"|"$/g, '').replace(/\//g, '\\');
+  const abs = /^c:/i.test(a) || a[0] === '\\', out = abs ? [] : cwd.split('\\').slice(1);
+  a.replace(/^c:/i, '').split('\\').forEach(p => { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); });
+  return ['C:', ...out].join('\\');
+}
+function cmd() {
+  const w = openWin({ id: 'cmd', title: 'Command Prompt', ic: 'cmd', w: 640, h: 400, html:
+    `<div class="cmd scroll sunk" style="background:#000"><pre></pre><form><label for="cin" data-p style="white-space:pre"></label><input id="cin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></form></div>` });
+  const inp = $('#cin', w.body);
+  if (!w.fresh) return inp.focus();
+  const out = $('pre', w.body), box = $('.cmd', w.body);
+  let cwd = ROOT, hist = [], hi = 0, busy = false, dead = false, timers = [];
+  const print = t => { out.textContent += t + '\n'; if (out.textContent.length > 40000) out.textContent = out.textContent.slice(-30000); box.scrollTop = box.scrollHeight; };
+  const prompt = () => { $('[data-p]', w.body).textContent = (cwd === 'C:' ? 'C:\\' : cwd) + '>'; };
+  const find = a => { const p = resolvePath(cwd, a).toLowerCase(); return FILES.find(f => f.path.toLowerCase() === p && (!f.when || f.when(S))); };
+  const slow = (lines, done, gap = 620) => { busy = true; inp.disabled = true; lines.forEach((l, i) => timers.push(setTimeout(() => { print(l); sfx('tick'); }, i * gap))); timers.push(setTimeout(() => { busy = false; inp.disabled = false; if (!dead) done?.(); }, lines.length * gap)); };
+  const need = u => print(`The syntax of the command is incorrect.\nUsage: ${u}`);
+  const C = {
+    help() {
+      print(`DIR [/A]          List files. /A includes hidden files.
+CD <folder>       Change folder. CD .. goes up.
+TYPE <file>       Show a text file.
+ATTRIB -H *.*     Clear the hidden attribute.
+DECODE <text>     Decode hex or Morse.
+UNLOCK <code>     Open Sealed_Archive.
+TIME, DATE        Show the clock.
+WHOAMI            Show the current user.
+HINT              Show what has not been looked at.
+CLS, VER, EXIT${S.clues.sealed ? `
+
+PURGE /CONFIRM    Destroy all Unit 04 records.
+PULL_ARCHIVE      Send the sealed record outside the building.` : ''}
+
+If you are stuck, type HINT, or read the note in Inbox, Drafts.`);
+    },
+    dir(a) {
+      const all = /\/a/i.test(a), rest = a.replace(/\/\S+/g, '').trim(), p = resolvePath(cwd, rest || '.');
+      const d = DIRS.find(x => x.toLowerCase() === p.toLowerCase());
+      if (!d) return print('File Not Found');
+      if (d === SEALED && !S.unlocked) return print('Access is denied.');
+      const it = list(d, all || S.hidden), files = it.filter(n => n.kind !== 'dir');
+      print(` Volume in drive C is U04-WS1\n Directory of ${d === 'C:' ? 'C:\\' : d}\n\n` + it.map(n => `${n.date}  ${n.kind === 'dir' ? '<DIR>     ' : String(fsize(n)).padStart(10)}  ${n.name}${n.hidden ? '  (hidden)' : ''}`).join('\n') + `\n\n${String(files.length).padStart(8)} file(s)  ${files.reduce((s, f) => s + fsize(f), 0).toLocaleString('en-US')} bytes`);
+    },
+    cd(a) {
+      if (!a) return print(cwd);
+      const d = DIRS.find(x => x.toLowerCase() === resolvePath(cwd, a).toLowerCase());
+      if (!d) return print('The system cannot find the path specified.');
+      if (d === SEALED && !S.unlocked) return print('Access is denied. Use UNLOCK <code>.');
+      cwd = d; prompt();
+    },
+    type(a) {
+      if (!a) return need('TYPE <file>');
+      const f = find(a) || FILES.find(f => f.dir === 'Desktop' && f.name.toLowerCase() === a.toLowerCase() && (!f.when || f.when(S)));
+      if (!f) return print('The system cannot find the file specified.');
+      if (f.dir === SEALED && !S.unlocked) return print('Access is denied.');
+      if (f.mine) return print(S.notes || '(empty)');
+      if (f.kind !== 'txt') { print(`${f.name} is not a text file. Opening it.`); return openNode(f); }
+      print(readFile(f)); refresh('explorer');
+    },
+    attrib(a) {
+      if (/-h/i.test(a)) { S.hidden = true; save(); refresh('explorer'); return print('Hidden attribute cleared. Hidden files now show in every folder.'); }
+      if (/\+h/i.test(a)) { S.hidden = false; save(); refresh('explorer'); return print('Hidden attribute set.'); }
+      print(list(cwd, true).filter(n => n.kind !== 'dir').map(n => `${n.hidden ? '  H ' : '    '}  ${n.path}`).join('\n') || 'File not found');
+    },
+    cls() { out.textContent = ''; },
+    ver() { print('Meridian Desktop [Version 4.03.17]'); },
+    time() { print('The current time is: ' + clockText(true)); },
+    date() { print('The current date is: Fri 11-26-1999'); },
+    whoami() { print(S.anomaly >= 70 ? 'MDUNN' : 'RELIEF'); },
+    hint() { print(nextHint()); },
+    exit() { closeWin('cmd'); },
+    decode(a) {
+      if (!a) return need('DECODE <hex or morse>');
+      const r = decode(a);
+      if (r === null) return print('DECODE accepts hex pairs (48 45 4C 50) or Morse (.... . .-.. .--.).');
+      print(r); if (r === CODE[2]) clue('tape');
+    },
+    unlock(a) {
+      if (!a) return need('UNLOCK <4-digit code>');
+      if (S.unlocked) return print('Sealed_Archive is already open.');
+      if (tryUnlock(a)) return print('Code accepted. Sealed_Archive is open.\nLast opened 11-19-99 02:40 by MDUNN.\nType:  cd ' + SEALED);
+      sfx('error'); print('Incorrect code.');
+    },
+    purge(a) {
+      if (!S.clues.sealed) return print(S.unlocked ? 'PURGE_04 will not run until the record has been read. It has not been read.' : 'Access is denied. Job PURGE_04 is waiting for 03:18.');
+      if (!/^\/confirm$/i.test(a)) return print('This destroys every record of Unit 04. To continue, type:  purge /confirm');
+      S.purge = true; save(); refresh('bin');
+      if (!binItems().length) return slow(['PURGE_04 released.', 'Recycle Bin is already empty.'], endingB);
+      print('PURGE_04 released.\nOne location still holds records: Recycle Bin.\nEmpty the Recycle Bin to finish.');
+    },
+    pull_archive() {
+      if (!S.unlocked) return print('PULL_ARCHIVE: the record is sealed. Nothing to pull.');
+      const c = S.clues, line = (n, ok, where) => `  ${n.padEnd(30)}${ok ? 'matched' : 'NOT FOUND   ' + where}`;
+      const parts = [line('1. Shift log 11-19-99', c.bin, 'Recycle Bin, restore it'), line('2. Hold file', c.hidden, 'System, hidden'), line('3. Record 03_17.dat', c.sealed, 'Sealed_Archive')];
+      const ok = c.bin && c.hidden && c.sealed;
+      slow(['PULL_ARCHIVE', ...parts, ok ? 'All three agree.' : 'The record cannot be sent until all three agree.'], ok ? endingC : null);
+    }
+  };
+  C.chdir = C.cd; C['?'] = C.help; C.pull = a => /^archive$/i.test(a) ? C.pull_archive() : print("'pull' is not recognized as an internal or external command. Did you mean pull_archive?");
+  const run = line => {
+    const m = line.trim().match(/^(cd|dir)(\.\.|\\|\/)(.*)$/i), t = m ? `${m[1]} ${m[2]}${m[3]}` : line.trim();
+    const [, name = '', arg = ''] = t.match(/^(\S+)\s*(.*)$/) || [];
+    if (!name) return;
+    const k = name.toLowerCase();
+    if (Object.hasOwn(C, k)) return C[k](arg.trim());
+    const f = find(name); if (f) return openNode(f);
+    print(`'${name}' is not recognized as an internal or external command,\noperable program or batch file.`);
+  };
+  $('form', w.body).onsubmit = e => {
+    e.preventDefault(); if (busy) return;
+    const v = inp.value; inp.value = '';
+    print($('[data-p]', w.body).textContent + v);
+    if (v.trim()) { hist.push(v); hi = hist.length; }
+    run(v); print(''); if (!dead && !busy) inp.focus();
+  };
+  inp.onkeydown = e => {
+    if (e.key === 'ArrowUp' && hi > 0) { e.preventDefault(); inp.value = hist[--hi]; }
+    if (e.key === 'ArrowDown' && hi < hist.length) { e.preventDefault(); inp.value = hist[++hi] || ''; }
+  };
+  box.addEventListener('click', () => { if (!String(getSelection())) inp.focus(); });
+  w.onClose = () => { dead = true; timers.forEach(clearTimeout); };
+  w.run = run;
+  print('Meridian Desktop [Version 4.03.17]\nType HELP for a list of commands.\n'); prompt(); inp.focus();
+}
+
+// ---- 9. Recycle Bin ----
+function binItems() {
+  const a = BIN.filter(b => !S.restored.includes(b.id) && !S.gone.includes(b.id));
+  if (S.binFile && !S.gone.includes('now')) a.push({ id: 'now', name: `${S.binFile.replace(':', '')}.TXT`, date: `today ${S.binFile}`, by: 'RELIEF', pts: 0,
+    body: `This file was deleted by the current user at ${S.binFile}.\n\nThe current user has not deleted any files.` });
+  return a;
+}
+function recycle() {
+  if (S.anomaly >= 60 && !S.binFile) { const d = new Date(); S.binFile = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; save(); }
+  const w = openWin({ id: 'bin', title: 'Recycle Bin', ic: 'bin', w: 520, h: 320, html:
+    `<div class="tool"><button class="btn" data-a="restore">Restore</button><button class="btn" data-a="open">Properties</button><button class="btn" data-a="empty">Empty Recycle Bin</button></div><div class="sunk scroll"></div><div class="stat"><div data-s role="status"></div></div>` });
+  if (!w.fresh) return;
+  const box = $('.scroll', w.body), say = t => $('[data-s]', w.body).textContent = t;
+  w.refresh = () => {
+    const it = binItems();
+    box.innerHTML = `<table class="files"><tr><th>Name</th><th>Deleted by</th><th class="sz">Date</th></tr>${it.map(b => `<tr data-k="${b.id}"><td><button>${icon('txt', 16)}${b.name}</button></td><td>${b.by}</td><td class="sz">${b.date}</td></tr>`).join('')}</table>`;
+    say(S.purge && it.length ? 'PURGE_04 is waiting for this bin to be emptied.' : it.length ? `${it.length} object(s). Select one, then Restore.` : 'Empty');
+    drawIcons();
+  };
+  const cur = () => binItems().find(b => b.id === $('tr.sel', box)?.dataset.k);
+  const props = b => dialog({ title: b.name, ic: 'txt', text: `Deleted by: ${b.by}\nDeleted: ${b.date}\nOriginal location: ${b.id === 'log' ? ROOT + '\\Shift_Logs' : b.id === 'now' ? 'this chair' : DOCS}\n\nRestore this file to read it. It will go to Work Docs.`, buttons: [['Restore', () => restore(b)], ['Close']] });
+  const restore = b => {
+    if (b.id === 'now') {
+      S.gone.push('now'); save(); w.refresh(); sfx('crinkle');
+      return notepad({ path: 'now', name: b.name, date: b.date, body: b.body, pts: 2 });
+    }
+    S.restored.push(b.id); save(); sfx('crinkle'); w.refresh(); refresh('explorer');
+    say(`${b.name} restored to Work Docs.`);
+    notepad(FILES.find(f => f.dir === DOCS && f.name === b.name));
+  };
+  rowOpen(box, k => { const b = binItems().find(x => x.id === k); if (b) props(b); });
+  $('.tool', w.body).onclick = e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'empty') {
+      const it = binItems(); if (!it.length) return say('The Recycle Bin is already empty.');
+      if (S.purge) { sfx('crinkle'); return endingB(); }
+      const kept = it.filter(b => b.keep);
+      it.filter(b => !b.keep).forEach(b => S.gone.push(b.id)); save(); sfx('crinkle'); w.refresh();
+      if (kept.length) dialog({ title: 'Error Deleting File', ic: 'err', sound: 'error', text: `Cannot delete ${kept[0].name}.\nThe file is in use by MDUNN.` });
+      return;
+    }
+    const b = cur(); if (!b) return say('Select a file first.');
+    a === 'restore' ? restore(b) : props(b);
+  };
+  w.refresh();
+}
+
+// ---- Case Notes ----
+function caseNotes() {
+  const w = openWin({ id: 'notes', title: 'Case Notes', ic: 'help', w: 440, h: 430, html: '<div class="sunk scroll notes doc"></div><div class="tool"><button class="btn" data-a>Hint</button><span role="status" style="flex:1 1 200px"></span></div>' });
+  if (!w.fresh) return;
+  w.refresh = () => {
+    $('.notes', w.body).innerHTML = `<h2>Evidence: ${nClues()} / 7</h2><ul>${Object.entries(EVIDENCE).map(([k, [n, d]]) => S.clues[k] ? `<li>${icon('txt', 16)}<div><b>${n}</b><br>${d}</div></li>` : `<li style="color:#606060">${icon('bin', 16)}<div>Not found yet</div></li>`).join('')}</ul><h2>Endings: ${Object.keys(ENDS).length} / 3</h2>`;
+  };
+  $('.tool', w.body).onclick = e => { if (e.target.closest('[data-a]')) $('[role=status]', w.body).textContent = nextHint(); };
+  w.refresh();
+}
+// ============================================================================
+// 5. Procedural Canvas Generators (5 Dithered Photos + Paint Floorplan Secret)
+// ============================================================================
+// Shadows are flat level 4. Hidden marks are level 13. On screen that is about 1.05:1, which
+// reads as black. Brightness 100 (gain 12) makes it 48 against 156. Invert makes it 199 against 73.
+const DARK = 4, MARK = 13;
+const PHOTO_ALT = {
+  lobby: ['Empty lobby desk at night, wall clock at seventeen minutes past three', 'Lobby desk. A date in the shadow under the desk: 11-19-87'],
+  hall: ['Wet hallway at night, the far end is dark', 'Wet hallway. A door shows in the far wall, marked Bay 2, with someone standing in it'],
+  stair: ['Dark stairwell camera frame', `Stairwell. Scratched on the wall: 1st, ${CODE[0]}`],
+  rack: ['Server rack with small lights in a dark room', 'Server rack. On the dark side panel: do not log out'],
+  door: ['Doorway marked 04 with light under the door', 'Doorway. Scratched beside the frame: R.H. and a tally']
+};
+const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const photoCache = {};
+/** Text and shapes as a hard-edged mask, so no antialiased pixel gives a mark away. */
+function mask(w, h, draw, put) {
+  const c = cvs(w, h), x = c.getContext('2d'); x.fillStyle = x.strokeStyle = '#fff'; draw(x);
+  const d = x.getImageData(0, 0, w, h).data;
+  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 110) put(i);
+}
+function photoData(k) {
+  if (photoCache[k]) return photoCache[k];
+  const c = cvs(240, 180), x = c.getContext('2d');
+  const R = (g, a, b, w, h) => { x.fillStyle = `rgb(${g},${g},${g})`; x.fillRect(a, b, w, h); };
+  const P = (g, pts) => { x.fillStyle = typeof g === 'number' ? `rgb(${g},${g},${g})` : g; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.fill(); };
+  const grad = (x0, y0, x1, y1, ...s) => { const g = x.createLinearGradient(x0, y0, x1, y1); s.forEach((v, i) => g.addColorStop(i / (s.length - 1), `rgb(${v},${v},${v})`)); return g; };
+  const glow = (cx, cy, r, v) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(255,255,255,${v})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+  R(0, 0, 0, 240, 180);
+  let marks, tint = [1, 1, 1];
+  if (k === 'lobby') {
+    tint = [.92, 1, .94];
+    x.fillStyle = grad(0, 0, 240, 0, 70, 150, 90); x.fillRect(0, 0, 240, 108);
+    for (let i = 0; i < 9; i++) R(180 - i * 6, 16, 18 + i * 6, 62, 3);             // blinds
+    glow(120, 10, 90, .45); R(20, 104, 200, 5);
+    x.fillStyle = '#eee'; x.beginPath(); x.arc(178, 40, 15, 0, 7); x.fill();         // clock, 03:17
+    x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.moveTo(187.5, 41.5); x.lineTo(178, 40); x.lineTo(189, 45); x.stroke();
+    x.fillStyle = grad(0, 108, 0, 180, 70, 30); x.fillRect(0, 108, 240, 72);
+    P(190, [[24, 96], [206, 96], [216, 106], [14, 106]]); R(120, 14, 106, 202, 4); R(0, 18, 110, 194, 60);
+    R(70, 92, 62, 40, 32); R(150, 95, 65, 34, 23); R(110, 104, 94, 16, 3);           // monitor
+    R(170, 150, 90, 24, 3); R(150, 160, 78, 3, 12); glow(170, 82, 26, .5);           // lamp
+    R(200, 44, 88, 20, 8); R(160, 40, 92, 28, 2);
+    marks = m => { m.font = 'bold 22px monospace'; m.fillText('11-19-87', 62, 148); };
+  } else if (k === 'hall') {
+    tint = [.86, .97, 1];
+    P(grad(0, 0, 84, 0, 120, 28), [[0, 0], [84, 46], [84, 116], [0, 180]]); P(grad(240, 0, 156, 0, 100, 24), [[240, 0], [156, 46], [156, 116], [240, 180]]);
+    P(grad(0, 0, 0, 46, 60, 20), [[0, 0], [240, 0], [156, 46], [84, 46]]); P(grad(0, 116, 0, 180, 40, 120), [[84, 116], [156, 116], [240, 180], [0, 180]]);
+    [[96, 4, 48, 6], [102, 20, 36, 4], [108, 32, 24, 3]].forEach(([a, b, w, h]) => R(250, a, b, w, h));
+    [[90, 168, 60, 5, .9], [98, 152, 44, 4, .7], [104, 138, 32, 3, .5], [107, 127, 26, 2, .4]].forEach(([a, b, w, h, v]) => { for (let i = 0; i < h; i++) { x.fillStyle = `rgba(255,255,255,${v})`; x.fillRect(a + (i * 7 % 5) - 2, b + i, w - i * 3, 1); } });
+    P(70, [[16, 30], [42, 44], [42, 142], [16, 162]]); P(60, [[222, 32], [198, 45], [198, 142], [222, 160]]); R(200, 38, 96, 2, 3); R(200, 201, 96, 2, 3);
+    P('#c8c8c8', [[60, 150], [66, 122], [72, 150]]);                                 // wet floor sign
+    R(0, 84, 46, 72, 70);
+    marks = m => { m.lineWidth = 2; m.strokeRect(101, 63, 38, 53); m.fillRect(132, 90, 3, 3); m.font = 'bold 11px monospace'; m.fillText('BAY 2', 103, 58); m.beginPath(); m.arc(118, 78, 4.5, 0, 7); m.fill(); m.fillRect(112, 84, 12, 31); };
+  } else if (k === 'rack') {
+    tint = [.8, 1, .92];
+    glow(84, 90, 110, .32);
+    for (let r = 0; r < 3; r++) { const X = 12 + r * 48; R(24, X, 12, 42, 156); for (let i = 0; i < 12; i++) { R(48 + (i * 37 + r * 19) % 40, X + 3, 16 + i * 12, 36, 9); R(20, X + 5, 19 + i * 12, 16, 3); for (let l = 0; l < 4; l++) if ((i * 7 + l * 5 + r * 3) % 4) R(255, X + 25 + l * 3, 19 + i * 12, 2, 2); } }
+    R(0, 158, 0, 82, 180); R(60, 156, 0, 1, 180);
+    marks = m => { m.font = 'bold 18px monospace'; ['DO NOT', 'LOG', 'OUT'].forEach((s, i) => m.fillText(s, 166, 70 + i * 24)); };
+  } else if (k === 'door') {
+    tint = [1, .95, .86];
+    x.fillStyle = grad(0, 0, 160, 0, 40, 110); x.fillRect(0, 0, 170, 180); R(0, 170, 0, 70, 180);
+    R(30, 48, 28, 82, 152); R(140, 52, 32, 74, 140); x.fillStyle = grad(52, 0, 126, 0, 120, 80); x.fillRect(55, 35, 68, 134);
+    R(210, 72, 50, 34, 22); x.fillStyle = '#000'; x.font = 'bold 18px monospace'; x.fillText('04', 78, 67);
+    R(230, 114, 104, 5, 8); R(255, 52, 169, 74, 3); P('rgba(255,255,255,.45)', [[52, 172], [126, 172], [150, 180], [30, 180]]);
+    marks = m => { m.font = 'bold 26px monospace'; m.fillText('R.H.', 176, 76); m.lineWidth = 2; for (let i = 0; i < 12; i++) { const X = 180 + (i % 5) * 7 + (i > 4 && i < 10 ? 0 : 0), Y = 92 + Math.floor(i / 5) * 20; if (i % 5 === 4) { m.beginPath(); m.moveTo(X - 30, Y + 13); m.lineTo(X - 3, Y); m.stroke(); } else m.fillRect(X, Y, 2, 13); } };
+  } else {
+    tint = [.84, 1, .9];
+    glow(30, 26, 80, .5); R(0, 122, 14, 118, 152);
+    for (let i = 0; i < 7; i++) { const y = 46 + i * 17; R(140 - i * 15, 8 + i * 11, y, 46, 4); R(60 - i * 6, 8 + i * 11, y + 4, 46, 13); }   // seven steps
+    P(150, [[10, 30], [13, 30], [118, 142], [115, 142]]);
+    R(0, 0, 0, 240, 14); x.fillStyle = '#fff'; x.font = '9px monospace'; x.fillText('CAM 3   11-15-99   03:17:04', 6, 10);
+    R(0, 122, 14, 118, 166);
+    marks = m => { m.font = 'bold 22px monospace'; m.fillText('1st', 134, 62); m.font = 'bold 84px monospace'; m.fillText(CODE[0], 160, 132); m.fillRect(134, 72, 34, 2); };
+  }
+  // ordered dither to five levels, then tint
+  const im = x.getImageData(0, 0, 240, 180), d = im.data, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], LV = [DARK, 44, 98, 164, 232];
+  for (let i = 0; i < 43200; i++) {
+    const X = i % 240, Y = i / 240 | 0, v = d[i * 4], q = v < 3 ? 0 : Math.max(0, Math.min(4, Math.floor(v / 255 * 4 + (B[(Y & 3) * 4 + (X & 3)] + .5) / 16)));
+    for (let c = 0; c < 3; c++) d[i * 4 + c] = q ? LV[q] * tint[c] : DARK;
+    d[i * 4 + 3] = 255;
+  }
+  mask(240, 180, marks, i => { if (d[i * 4] === DARK) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = MARK; });
+  return photoCache[k] = im;
+}
+
+// The plan's second set of lines is #F8FDFD on #FFFFFF, about 1.03:1.
+const INK = [248, 253, 253];
+function drawPlan(x) {
+  const line = (a, b, w, h) => x.fillRect(a, b, w, h);
+  x.fillStyle = '#707070';
+  line(30, 20, 260, 2); line(30, 178, 260, 2); line(30, 20, 2, 160); line(288, 20, 2, 160);
+  line(30, 90, 90, 2); line(134, 90, 156, 2);        // hall B, north wall with door gaps
+  line(30, 116, 40, 2); line(84, 116, 120, 2); line(216, 116, 74, 2);
+  line(120, 20, 2, 72); line(204, 20, 2, 64);        // server room | tape store | (unlabelled)
+  line(110, 116, 2, 64); line(200, 116, 2, 64);
+  for (let i = 0; i < 7; i++) line(206 + i * 11, 134, 1, 28);
+  x.fillStyle = '#fff'; line(258, 90, 12, 2); line(60, 90, 12, 2); line(150, 90, 12, 2); line(140, 116, 12, 2);
+  const im = x.getImageData(0, 0, 320, 200), d = im.data, set = c => i => { [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]] = c; };
+  mask(320, 200, m => { m.font = '9px monospace'; [['SERVER ROOM', 45, 54], ['TAPE STORE', 135, 54], ['HALL B', 50, 107], ['LOBBY', 54, 150], ['UNIT 04 DESK', 120, 150], ['STAIRS', 222, 173], ['UNIT 04   LEASE DRAWING 11-20-87', 32, 14]].forEach(a => m.fillText(...a)); }, set([64, 64, 112]));
+  mask(320, 200, m => {
+    m.lineWidth = 2; m.setLineDash([9, 4]); m.strokeRect(211, 27, 72, 52); m.setLineDash([]);   // dashed so a fill can pour through
+    m.font = 'bold 11px monospace'; m.fillText('BAY 2', 216, 40); m.fillText('2nd', 216, 70);
+    m.font = 'bold 34px monospace'; m.fillText(CODE[1], 248, 73);
+    m.font = 'bold 9px monospace'; m.fillText('door here, painted over', 126, 107); m.fillRect(262, 82, 2, 20); m.fillRect(259, 85, 8, 2); m.fillRect(256, 103, 8, 2);
+    m.fillText('try inside', 38, 194);
+  }, i => { if (d[i * 4] === 255) set(INK)(i); });
+  x.putImageData(im, 0, 0);
+}
+function drawChair(x) {
+  x.fillStyle = '#a05020';
+  x.fillRect(110, 40, 10, 72); x.fillRect(110, 102, 78, 10); x.fillRect(178, 40, 10, 128);
+  x.fillStyle = '#804018'; x.fillRect(120, 112, 58, 3); x.fillRect(188, 40, 3, 128);
+  x.fillStyle = '#808080'; x.fillRect(60, 170, 200, 2);
+  const im = x.getImageData(0, 0, 320, 200);
+  mask(320, 200, m => { m.font = '10px monospace'; m.fillText("Claire's chair. Same as the board.", 60, 188); }, i => { im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 0; });
+  x.putImageData(im, 0, 0);
+}
+// ============================================================================
+// 6. Web Audio 90s PC SFX, Fan Ambience & Archival Tape Synth
+// ============================================================================
+let AC = null, bus = {}, noiseBuf, tapeNodes = [];
+const wave = new Uint8Array(256);
+function audioInit() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+  try { AC = new Ctx(); } catch { return; }
+  const gain = to => { const g = AC.createGain(); g.connect(to); return g; };
+  const comp = AC.createDynamicsCompressor(); comp.connect(AC.destination);
+  bus.master = gain(comp); bus.sfx = gain(bus.master); bus.fan = gain(bus.master);
+  bus.scope = AC.createAnalyser(); bus.scope.fftSize = 256; bus.scope.connect(bus.sfx);
+  bus.tape = gain(bus.scope);
+  noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  // cooling fan, plus a trace of 60 Hz from the case
+  const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340; const ng = gain(bus.fan); ng.gain.value = .5; n.connect(lp).connect(ng); n.start();
+  const h = AC.createOscillator(), hg = gain(bus.fan); h.frequency.value = 60; hg.gain.value = .07; h.connect(hg); h.start();
+  if (AC.state === 'suspended') AC.resume();
+  applyVolume();
+}
+function applyVolume() {
+  if (!AC) return;
+  const t = AC.currentTime;
+  bus.master.gain.setTargetAtTime(CFG.mute ? 0 : 1, t, .02);
+  bus.sfx.gain.setTargetAtTime((CFG.sfx / 100) ** 1.5 * .7, t, .02);
+  bus.fan.gain.setTargetAtTime((CFG.fan / 100) ** 1.5 * .5, t, .1);
+}
+/** One enveloped oscillator note. */
+function note(f, t, len, v, type = 'sine', to = bus.sfx, atk = .004) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(to); o.start(t); o.stop(t + len + .02); return o;
+}
+function burst(t, len, v, f, q = 1, type = 'bandpass', to = bus.sfx) {
+  const n = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf; b.type = type; b.frequency.value = f; b.Q.value = q;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); n.connect(b).connect(g).connect(to); n.start(t, Math.random()); n.stop(t + len + .02); return n;
+}
+const SFX = {
+  click: t => { burst(t, .014, .5, 3200); burst(t + .05, .012, .28, 2300); },
+  tick: t => burst(t, .02, .4, 1500, 3),
+  error: t => [523, 659, 784].forEach((f, i) => note(f / 1.5, t, .7 - i * .1, .12, 'triangle')),
+  disk: t => { [0, .09, .18, .33, .4].forEach((d, i) => burst(t + d, i > 2 ? .05 : .025, .45, i > 2 ? 700 : 1100, 4)); },
+  pop: t => { const o = note(520, t, .07, .16, 'square'); o.frequency.exponentialRampToValueAtTime(260, t + .06); },
+  win: t => [523, 659, 784, 1047].forEach((f, i) => note(f, t + i * .11, .22, .09, 'square')),
+  lose: t => { note(98, t, .5, .3, 'triangle'); burst(t, .25, .3, 180, .7, 'lowpass'); },
+  dab: t => note(880 + Math.random() * 120, t, .035, .06, 'triangle'),
+  crinkle: t => { for (let i = 0; i < 9; i++) burst(t + i * .035 + Math.random() * .02, .05, .16 + Math.random() * .14, 2000 + Math.random() * 3000, 1.4); },
+  mail: t => { note(784, t, .3, .1); note(1047, t + .12, .4, .1); },
+  // F, C, G, Am, C on a soft two-operator electric pad
+  boot: t => [[349, 440, 523], [262, 392, 523], [392, 494, 587], [440, 523, 659], [262, 523, 659, 784]].forEach((ch, i) => ch.forEach(f => {
+    const s = t + i * .42, len = i === 4 ? 3.4 : 1.3, c = AC.createOscillator(), m = AC.createOscillator(), mg = AC.createGain(), g = AC.createGain();
+    c.frequency.value = f; m.frequency.value = f * 2; mg.gain.setValueAtTime(f * .9, s); mg.gain.exponentialRampToValueAtTime(1, s + len);
+    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.075, s + .05); g.gain.exponentialRampToValueAtTime(.0001, s + len);
+    m.connect(mg).connect(c.frequency); c.connect(g).connect(bus.sfx); [c, m].forEach(o => { o.start(s); o.stop(s + len + .05); });
+  }))
+};
+const sfx = n => { if (AC && AC.state === 'running' && !CFG.mute && SFX[n]) SFX[n](AC.currentTime + .005); };
+
+// ---- tape synth: every node goes in tapeNodes so Stop and Close can silence all of it ----
+function tapeStart(T) {
+  tapeStop(false); if (!AC) return;
+  const t0 = AC.currentTime + .05, keep = n => { tapeNodes.push(n); return n; };
+  bus.tape.gain.cancelScheduledValues(0); bus.tape.gain.setValueAtTime(1, AC.currentTime);
+  const bed = (f, v, a = 0, len = T.len) => { const n = keep(AC.createBufferSource()), b = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf; n.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = .4; g.gain.value = v; n.connect(b).connect(g).connect(bus.tape); n.start(t0 + a); n.stop(t0 + a + len); return [n, g]; };
+  const hiss = bed(4200, .05);
+  const FX = {
+    // a voice through a wall: buzz through two formants, chopped into syllables
+    voice(a, len, pitch = 1) {
+      const o = keep(AC.createOscillator()), g = AC.createGain(), t = t0 + a; o.type = 'sawtooth'; g.gain.setValueAtTime(0, t);
+      for (let s = t; s < t + len;) { const d = .1 + Math.random() * .13; o.frequency.setValueAtTime(pitch * (100 + Math.random() * 22), s); g.gain.linearRampToValueAtTime(.35 + Math.random() * .2, s + .03); g.gain.linearRampToValueAtTime(.02, s + d); s += d + (Math.random() < .18 ? .2 : .03); }
+      g.gain.linearRampToValueAtTime(0, t + len + .3);
+      [[480, 5], [1150, 7]].forEach(([f, q]) => { const b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; o.connect(b).connect(g); });
+      g.connect(bus.tape); o.start(t); o.stop(t + len + .4);
+    },
+    morse(a, text) {
+      let t = t0 + a; const u = .13;
+      for (const c of text) { for (const s of MORSE[c]) { const d = s === '.' ? u : u * 3, o = keep(AC.createOscillator()), g = AC.createGain(); o.frequency.value = 640; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .008); g.gain.setValueAtTime(.16, t + d - .008); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(bus.tape); o.start(t); o.stop(t + d + .01); t += d + u; } t += u * 2; }
+    },
+    dtmf(a, key) { for (let i = 0; i < 3; i++) DTMF[key].forEach(f => { const t = t0 + a + i * .75, o = keep(AC.createOscillator()), g = AC.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + .01); g.gain.setValueAtTime(.1, t + .34); g.gain.linearRampToValueAtTime(0, t + .36); o.connect(g).connect(bus.tape); o.start(t); o.stop(t + .38); }); },
+    dial(a, len) { [350, 440].forEach(f => { const o = keep(AC.createOscillator()), g = AC.createGain(); o.frequency.value = f; g.gain.value = .035; o.connect(g).connect(bus.tape); o.start(t0 + a); o.stop(t0 + a + len); }); },
+    buzz(a, len) { const o = keep(AC.createOscillator()), b = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = 120; b.type = 'highpass'; b.frequency.value = 900; g.gain.value = .05; o.connect(b).connect(g).connect(bus.tape); o.start(t0 + a); o.stop(t0 + a + len); },
+    steps(a, n) { for (let i = 0; i < n; i++) { const t = t0 + a + i * .82; keep(note(74, t, .16, .5, 'sine', bus.tape)); keep(burst(t, .07, .4, 420, .8, 'lowpass', bus.tape)); } },
+    static(a, len) { const [, g] = bed(1400, .1, a, len); for (let s = 0; s < len; s += .4) g.gain.setTargetAtTime(.05 + Math.random() * .14, t0 + a + s, .1); },
+    // the motor winds down: hiss and a low hum both sink
+    drop(a, len) { const t = t0 + a, o = keep(AC.createOscillator()), g = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(24, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .2); g.gain.linearRampToValueAtTime(0, t + len); o.connect(g).connect(bus.tape); o.start(t); o.stop(t + len); hiss[0].playbackRate.setValueAtTime(1, t); hiss[0].playbackRate.linearRampToValueAtTime(.08, t + len); }
+  };
+  T.fx.forEach(([n, ...a]) => FX[n](...a));
+}
+/** soft = the Stop key: pitch sags for a third of a second first. */
+function tapeStop(soft) {
+  if (!AC || !tapeNodes.length) return;
+  const t = AC.currentTime, end = t + (soft ? .35 : .01);
+  tapeNodes.forEach(n => {
+    try {
+      if (soft) { const p = n.frequency || n.playbackRate, v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(v * .15, end); }
+      n.stop(end);
+    } catch { /* already ended */ }
+  });
+  tapeNodes = [];
+  if (soft) { bus.tape.gain.setTargetAtTime(0, t + .1, .1); burst(end, .03, .5, 900, 2); }
+}
+function tapeWave() {
+  if (AC) bus.scope.getByteTimeDomainData(wave); else wave.fill(128);
+  return Array.from({ length: 60 }, (_, i) => { let m = 0; for (let j = 0; j < 4; j++) m = Math.max(m, Math.abs(wave[i * 4 + j] - 128)); return m / 128; });
+}
+// Every button gets the mouse click. The first gesture also wakes the audio.
+addEventListener('pointerdown', e => { audioInit(); if (e.target.closest('button,select,input') && !e.target.closest('[data-c]')) sfx('click'); }, true);
+addEventListener('keydown', audioInit, true);
+// ============================================================================
+// 7. Anomaly Event Director, 3 Endings & UI Boot Controller
+// ============================================================================
+let running = false, snapUntil = 0, override = '', lastEvent = 0, timersB = [];
+const later = (fn, ms) => { const t = setTimeout(fn, ms); timersB.push(t); return t; };
+const clearLater = () => { timersB.forEach(clearTimeout); timersB = []; };
+
+// ---- clock ----
+/** The clock runs from 02:58 and never gets past 03:17:59. */
+function clockText(sec) {
+  if (override) return override + (sec ? ':00' : '');
+  const held = Date.now() < snapUntil || S.sec >= T0317, s = held ? T0317 + Math.floor(S.sec) % 60 : Math.floor(S.sec), p = n => String(n).padStart(2, '0');
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}` + (sec ? `:${p(s % 60)}` : '');
+}
+const drawClock = () => { const t = clockText(); if ($('#clock').textContent !== t) $('#clock').textContent = t; };
+function snapClock(secs) { snapUntil = Date.now() + secs * 1000; drawClock(); setTimeout(drawClock, secs * 1000 + 50); }
+
+// ---- mood ----
+function paintMood() {
+  const a = Math.max(0, S.anomaly - 15) / 85, mix = (x, y) => Math.round(x + (y - x) * a);
+  if (!override) document.documentElement.style.setProperty('--desk', `rgb(${mix(0, 38)},${mix(128, 62)},${mix(128, 72)})`);
+}
+
+// ---- director: one event at a time, spaced out, never over a dialog ----
+const EVENTS = [
+  ['snap1', 12, () => snapClock(7)],
+  ['resume', 28, () => resumeBox()],
+  ['snap2', 36, () => snapClock(14)],
+  ['sync', 46, () => { sfx('mail'); refresh('mail'); }],
+  ['drop', 58, () => { snapClock(9); sfx('disk'); drawIcons(); $('[data-i="0317"]')?.classList.add('land'); }],
+  ['swap', 64, () => swapBox()],
+  ['dunn', 72, () => { sfx('mail'); refresh('mail'); }]
+];
+function resumeBox(again) {
+  dialog({ title: 'Session Manager', ic: 'warn', sound: 'error', text: "Marcus's session was not closed properly. Resume?",
+    buttons: [['Resume', () => notepad({ path: 'resume', name: 'untitled', date: '11-19-99 03:17', body: 'back in a minute', pts: 2 })], ['Close', () => { if (!again) later(() => running && resumeBox(true), 6000); }]] });
+}
+function swapBox() {
+  const f = FILES.find(f => f.name === '03_17.txt');
+  const W = dialog({ title: '03_17.txt', ic: 'warn', sound: 'error', text: '03_17.txt is open on another desk. Do you want to stop trying to open it?', buttons: [['Cancel', () => notepad(f)]] });
+  const b = $('.row .btn', W.body), flip = () => { b.textContent = 'Open'; };
+  b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && setTimeout(flip, 180), { once: true });
+  const t = setTimeout(flip, 2600);                  // touch screens have no hover
+  W.onClose = () => clearTimeout(t);
+}
+let lastSec = Date.now(), n = 0;
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(2, (now - lastSec) / 1000); lastSec = now;
+  if (!running || document.hidden) return;
+  if (S.sec < T0317) S.sec = Math.min(T0317, S.sec + dt); else S.sec = T0317 + (S.sec + dt) % 60;
+  drawClock();
+  if (++n % 10 === 0) save();
+  if (now - lastEvent > 22000 && ![...WINS.values()].some(w => w.dlg)) {
+    const e = EVENTS.find(e => !S.ev[e[0]] && S.anomaly >= e[1]);
+    if (e) { S.ev[e[0]] = 1; lastEvent = now; e[2](); save(); refresh('explorer'); }
+  }
+  if (!CFG.safe && S.anomaly >= 20 && Math.random() < S.anomaly / 7000) {
+    $('#crt').classList.add('gl'); if (S.anomaly >= 50) $('#screen').classList.add('jit');
+    setTimeout(() => { $('#crt').classList.remove('gl'); $('#screen').classList.remove('jit'); }, 130);
+  }
+}, 1000);
+
+// ---- endings ----
+const cine = $('#cine');
+/** Prints lines one by one. A click or key shows the rest at once. */
+function roll(lines, gap, done) {
+  cine.hidden = false; cine.innerHTML = '<pre></pre>';
+  const pre = $('pre', cine); let i = 0, over = false, t;
+  const line = () => { pre.textContent += lines[i++] + '\n'; cine.scrollTop = cine.scrollHeight; };
+  const finish = () => { if (over) return; over = true; clearTimeout(t); cine.onclick = null; removeEventListener('keydown', skip); done(); };
+  const step = () => { if (i >= lines.length) { t = setTimeout(finish, 2600); return; } line(); if (lines[i - 1].trim()) sfx('tick'); t = setTimeout(step, typeof gap === 'function' ? gap(i) : gap); };
+  const skip = e => { if (e.repeat) return; if (i < lines.length) { clearTimeout(t); while (i < lines.length) line(); t = setTimeout(finish, 6000); } else finish(); };
+  cine.onclick = skip; addEventListener('keydown', skip);
+  step();
+}
+function beginEnding() { running = false; clearLater(); hideMenus(); closeAll(); saveNow(); }
+const ENDING = {
+  A: ['REPORT', 'You did what the memo said. Unit 04 is quiet, and it is on nobody\'s list.'],
+  B: ['PURGE ALL', 'Nobody has to sit at that desk again. Nobody knows that anybody did.'],
+  C: ['PULL ARCHIVE', 'The clock stayed on 03:17 because Marcus was holding it there, so that the record would still exist when somebody came who could carry it out.']
+};
+function credits(k) {
+  ENDS[k] = 1; store.set(KEY_END, ENDS);
+  const got = Object.keys(ENDS).length;
+  cine.hidden = false; cine.onclick = null;
+  cine.innerHTML = `<div class="end win act" style="position:static"><div class="tb"><b>Desktop '99</b></div><div class="in"><h2>Ending ${k}: ${ENDING[k][0]}</h2><p>${ENDING[k][1]}</p>
+    ${k === 'C' ? `<ul class="notes" style="list-style:none;padding:0">${Object.entries(EVIDENCE).map(([i, e]) => `<li>${icon(S.clues[i] ? 'txt' : 'bin', 16)}<div>${S.clues[i] ? `<b>${e[0]}.</b> ${e[1]}` : `<b>${e[0]}.</b> Not found.`}</div></li>`).join('')}</ul>` : ''}
+    <p>Evidence found: ${nClues()} / 7<br>Endings found: ${got} / 3${got < 3 ? `<br>Not yet seen: ${'ABC'.split('').filter(x => !ENDS[x]).join(', ')}` : ''}</p>
+    <div class="tool"><button class="btn" data-a="back">Go back to 03:17</button><button class="btn" data-a="re">Restart investigation</button></div></div></div>`;
+  cine.scrollTop = 0; $('[data-a]', cine).focus({ preventScroll: true });
+  $('.tool', cine).onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'back') { override = ''; S.purge = false; save(); enterDesktop(); } if (a === 're') restart(); };
+}
+function endingA() {
+  beginEnding(); drawIcons();
+  later(() => {
+    sfx('mail');
+    dialog({ title: 'New message', ic: 'mail', sound: 'mail', w: 430, text: `From: Arthur Pell
+Subject: Automatic reply: REPORT
+
+Thank you for your message.
+
+Unit 04 does not exist on the night roster. No operator is assigned there tonight and none was assigned last night. Your attachment has been received and has not been kept.
+
+Please leave your badge at the front desk. There will be someone there from six.`, buttons: [['OK', () => {
+      override = '03:18'; drawClock();
+      later(() => { sfx('disk'); override = '06:00'; drawClock(); $('#screen').style.transition = 'background 2.5s linear'; document.documentElement.style.setProperty('--desk', '#3a6ea5'); $('#icons').innerHTML = `<div class="ico" style="left:8px;top:8px">${icon('computer')}<span>My Computer</span></div>`; }, 1800);
+      later(() => credits('A'), 7500);
+    }]] });
+    WINS.forEach(w => $('.cl', w.el).disabled = true);
+  }, 2200);
+}
+function endingB() {
+  beginEnding(); sfx('crinkle');
+  const vis = FILES.filter(f => f.dir !== 'Desktop' && (!f.when || f.when(S)));
+  roll(['PURGE_04  /CONFIRM', '', ...vis.map(f => `DEL ${f.path}`), ...binItems().map(b => `DEL C:\\RECYCLED\\${b.name}`), '', ...['Shift_Logs', 'Local_Mail', 'Sealed_Archive'].map(d => `RD  ${D(d)}`), '',
+    'STAFF 7294   0 records', 'STAFF 5518   0 records', 'RELIEF       0 records', '', '03:18', '', 'Job PURGE_04 complete. It will not run again.'],
+    i => i < vis.length + 6 ? 210 : 720, () => {
+      cine.onclick = null; cine.innerHTML = '<span class="cur">_</span>';
+      later(() => { cine.innerHTML = '<pre>MERIDIAN BIOS 4.03\n640K OK\n\nNo system disk.\n<span class="cur">_</span></pre>'; }, 3400);
+      later(() => credits('B'), 7600);
+    });
+}
+function endingC() {
+  beginEnding();
+  roll(['PULL_ARCHIVE', '', 'Dialing county coroner, records line ............ connected', 'Sending 1 record of 1', '', '  Record      11-19-87  03:17', `  Name        HALLAM, RUTH     staff no. ${CODE}`, '  Place       Meridian Data Archives, Unit 04, Bay 2', '  Status      occupied', '', 'Received and logged by county records. They have a copy. It is not ours to delete.', '',
+    'HOLD317: nothing left to hold.', 'HOLD317: released.', '', '03:17', '03:17', '03:18', '', 'PURGE_04: started. 0 records due. Finished.', '',
+    'DOOR SYSTEM, UNIT 04', `  11-26-99  03:18   ${CODE}   R HALLAM   OUT`, '  11-26-99  03:18   5518   M DUNN     OUT', '', '1 on site.', '', 'Session MDUNN closed normally.'],
+    i => i > 14 && i < 20 ? 1700 : 850, () => {
+      sfx('boot');
+      roll(['From: Claire Osei', 'To: Relief, Unit 04', '11-29-99 09:40', 'Subject: Monday', '',
+        'Hello,', '',
+        'The clock in Unit 04 is right this morning. I stood and watched it go past quarter past nine, which I realize is not an achievement for a clock.', '',
+        "Marcus's car is gone from the lot. His coat is off the hook. Somebody washed both flasks and left them on the rack, and one of them was still wet.", '',
+        'Hall B is dry all the way to the end.', '',
+        "The coroner's office called for Arthur at nine and he has not come out of his room since. They had Ruth's sister on file, on the same number since 1987. She asked them what time it happened. They were able to tell her.", '',
+        'I wrote her name on the roster for that night. In pen.', '', 'Claire'], 1100, () => credits('C'));
+    });
+}
+
+// ---- shutdown, restart, boot ----
+function shutDown() {
+  dialog({ id: 'off', title: 'Shut Down', ic: 'power', w: 400, text: 'Restart Investigation clears your evidence, notes and pictures, and starts the shift again at 02:58. Endings you have found are kept.', buttons: [['Restart Investigation', () => { setTimeout(restart); }], ['Stay logged in']] });
+}
+function restart() { running = false; clearLater(); closeAll(); S = fresh(); saveNow(); override = ''; snapUntil = 0; boot(); }
+function enterDesktop() {
+  cine.hidden = true; cine.innerHTML = ''; $('#boot').hidden = true; $('#boot').innerHTML = '';
+  running = true; $('#screen').style.transition = ''; lastSec = Date.now(); lastEvent = Date.now() - 12000;
+  paintMood(); drawIcons(); drawTasks(); drawClock();
+  if (!S.read[FILES[0].path]) later(() => { if (running && !WINS.size) notepad(FILES[0]); }, 900);
+}
+function boot() {
+  const b = $('#boot'); clearLater(); cine.hidden = true; b.hidden = false;
+  paintMood(); drawClock();
+  const E = Object.keys(ENDS).length, returning = S.sec > T0258 + 5;
+  const skip = () => { clearLater(); sfx('boot'); enterDesktop(); };
+  const post = () => {
+    b.innerHTML = '<pre></pre><button id="skip">[Skip Boot]</button>'; $('#skip').onclick = skip;
+    const L = ['MERIDIAN BIOS 4.03     (C) 1994-1999', 'U04-WS1', '', 'Memory test        65536K OK', 'Keyboard           OK', 'Mouse              OK', 'Fixed disk C:      OK', 'CMOS clock         11-26-1999 ' + (returning ? clockText() : '02:58'), 'CMOS battery       replaced 09-14, 10-04, 10-19', '', 'Last shutdown      not recorded', 'Open sessions      1  (MDUNN)', '', 'Starting desktop for user RELIEF ...'];
+    L.forEach((l, i) => later(() => { $('pre', b).textContent += l + '\n'; if (l) sfx('tick'); }, 250 + i * 240));
+    const t = 250 + L.length * 240 + 900;
+    later(() => { $('pre', b).textContent = ''; }, t);
+    later(() => { b.innerHTML = '<div class="warm"></div><button id="skip">[Skip Boot]</button>'; $('#skip').onclick = skip; sfx('boot'); }, t + 450);
+    later(enterDesktop, t + 1900);
+  };
+  b.innerHTML = `<div class="power">${icon('computer', 96)}<h1>Desktop '99</h1><p>Meridian Data Archives, Unit 04. You are covering the night shift for Marcus. Nobody has said where he is.</p><button class="btn" id="pw" style="font-size:15px;padding:8px 18px;color:#000">${icon('power', 20)}${returning ? 'Go back to the desk' : 'Switch on'}</button>${canFull() ? `<button class="btn" id="pf" style="color:#000">${icon('full', 16)}Full screen</button>` : ''}<p>Sound helps. Press M to mute.${matchMedia('(pointer:coarse)').matches && canFull() ? ' The game opens full screen, sideways.' : ''}${E ? ` Endings found: ${E} / 3` : ''}</p></div><button id="skip">[Skip Boot]</button>`;
+  if ($('#pf')) $('#pf').onclick = toggleFull;
+  $('#pw').onclick = () => { autoFull(); audioInit(); post(); }; $('#skip').onclick = () => { autoFull(); audioInit(); setTimeout(skip, 60); };
+  $('#pw').focus({ preventScroll: true });
+}
+
+applyCfg();
+boot();
+</script>
+</body>
+</html>
